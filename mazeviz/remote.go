@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"errors"
+	"image/color"
 	"log"
 	"net"
 	"net/http"
@@ -14,6 +15,7 @@ type RemoteParams struct {
 	AgentID  int
 	StepSize int // [# cells] +: forward, -:backward, 0: no step, just return
 	TurnDeg  int // 90 or -90 ONLY
+	Color    color.RGBA
 	Data     []float32
 }
 
@@ -25,6 +27,15 @@ type RemoteAgentState struct {
 
 type RemoteReturn struct {
 	CellID int
+}
+
+func (g *Game) RemoteAddPath(params RemoteParams, ret *int) error {
+	intslice := make([]int, len(params.Data))
+	for i, cidx := range params.Data {
+		intslice[i] = int(cidx)
+	}
+	g.maze.addPath(intslice, params.Color)
+	return nil
 }
 
 func (g *Game) RemoteTurnAgent(params RemoteParams, ret *int) error {

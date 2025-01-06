@@ -5,6 +5,7 @@ package mazeconnect
 
 import (
 	"errors"
+	"image/color"
 	"net/rpc"
 )
 
@@ -98,6 +99,16 @@ func (mc *MazeConnection) TurnRight(agentid int) (err error) {
 		err = mc.sim_turnright(agentid)
 	default:
 		err = errors.New("cannot turn right in this mode")
+	}
+	return
+}
+
+func (mc *MazeConnection) AddPath(cellindices []int, color color.RGBA) (err error) {
+	switch mc.mode {
+	case M_simulator:
+		err = mc.sim_addpath(cellindices, color)
+	default:
+		err = errors.New("cannot add a path in this mode")
 	}
 	return
 }

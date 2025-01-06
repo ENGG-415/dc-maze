@@ -3,6 +3,7 @@ package mazeconnect
 
 import (
 	"dc-maze/mazeviz"
+	"image/color"
 	"net/rpc"
 )
 
@@ -74,4 +75,19 @@ func (mc *MazeConnection) sim_turnright(agentid int) (err error) {
 	}
 	err = mc.rpcclient.Call("Game.RemoteTurnAgent", params, &j)
 	return
+}
+
+func (mc *MazeConnection) sim_addpath(cellindices []int, color color.RGBA) (err error) {
+	var j int
+	floatpath := make([]float32, len(cellindices))
+	for i, cidx := range cellindices {
+		floatpath[i] = float32(cidx)
+	}
+	params := mazeviz.RemoteParams{
+		Color: color,
+		Data:  floatpath,
+	}
+	err = mc.rpcclient.Call("Game.RemoteAddPath", params, &j)
+	return
+
 }

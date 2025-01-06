@@ -11,6 +11,7 @@ package main
 
 import (
 	"dc-maze/mazeconnect"
+	"image/color"
 	"log"
 	"time"
 )
@@ -129,4 +130,13 @@ func main() {
 	// wait
 	time.Sleep(waittime)
 
+	// draw a path
+	// e.g. when you finish flood fill and want to show the maze solution
+	cellpath := []int{0, 1, 6}
+	color := color.RGBA{0x00, 0x00, 0xff, 0xa0}
+	err = conn.AddPath(cellpath, color)
+	if err != nil {
+		log.Fatalf("Couldn't add path to maze: %v", err)
+	}
+	log.Printf("Added path to maze")
 }

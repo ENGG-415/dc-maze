@@ -33,6 +33,23 @@ type Maze struct {
 	cells  []Cell
 	walls  []Wall
 	agents []Agent
+	paths  []Path
+}
+
+// add a path (e.g. to show where robot went in the maze)
+func (m *Maze) addPath(cellindices []int, color color.RGBA) error {
+	path := new(Path)
+	for _, cidx := range cellindices {
+		if cidx < 0 || cidx > (len(m.cells)-1) {
+			return errors.New("invalid cell index in path list")
+		}
+		path.X = append(path.X, m.cells[cidx].CX)
+		path.Y = append(path.Y, m.cells[cidx].CY)
+	}
+	path.Width = float32(m.p.CSP)
+	path.Color = color
+	m.paths = append(m.paths, *path)
+	return nil
 }
 
 // toggle wall state to W_observed for some list of walls
@@ -179,6 +196,11 @@ func (m *Maze) Draw(screen *ebiten.Image) {
 		if w.Type == W_observed {
 			w.Draw(screen)
 		}
+	}
+
+	// draw paths
+	for _, p := range m.paths {
+		p.Draw(screen)
 	}
 
 	// and draw agents
