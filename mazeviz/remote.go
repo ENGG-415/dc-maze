@@ -1,0 +1,210 @@
+// Author: M. Kokko
+// Updated 05-Jan-2025
+package mazeviz
+
+import (
+	"errors"
+	"log"
+	"net"
+	"net/http"
+	"net/rpc"
+)
+
+type RemoteParams struct {
+	AgentID  int
+	StepSize int // [# cells] +: forward, -:backward, 0: no step, just return
+	TurnDeg  int // 90 or -90 ONLY
+	Data     []float32
+}
+
+type RemoteAgentState struct {
+	AgentID  int
+	CellIdx  int
+	ThetaDeg int
+}
+
+type RemoteReturn struct {
+	CellID int
+}
+
+func (g *Game) RemoteTurnAgent(params RemoteParams, ret *int) error {
+
+	// make sure agent idx is valid
+	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
+		return errors.New("invalid agent index")
+	}
+
+	// validate turn angle
+	if params.TurnDeg != 90 && params.TurnDeg != -90 {
+		return errors.New("invalid turn angle, must be +/- 90 deg ONLY")
+	}
+
+	// update angle
+	currentangledeg := g.maze.agents[params.AgentID].ThetaDeg
+	newangledeg := currentangledeg + params.TurnDeg
+	switch {
+	case newangledeg < 0:
+		newangledeg += 360
+	case newangledeg > 270:
+		newangledeg -= 360
+	}
+
+	// this should be fine, but we'll double check
+	if newangledeg != 0 && newangledeg != 90 && newangledeg != 180 && newangledeg != 270 {
+		return errors.New("computed an invalid theta")
+	}
+
+	// actualy update the agent angle
+	g.maze.agents[params.AgentID].ThetaDeg = newangledeg
+
+	// done
+	return nil
+}
+
+func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
+
+	// validate agent index
+	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
+		return errors.New("invalid agent index")
+	}
+
+	// validate step size
+	if params.StepSize != 1 {
+		return errors.New("invalid step size = must be 1 for now!")
+	}
+
+	// get local wall state
+	_, agentwalltype, err := g.maze.getAgentWallState(params.AgentID)
+	if err != nil {
+		return err
+	}
+
+	// don't allow driving into a wall
+	if agentwalltype[0] != W_none {
+		return errors.New("sorry, cannot drive into a wall!")
+	}
+
+	// now we can move, preserving orientation
+	currentcellidx := g.maze.agents[params.AgentID].Cellnum
+	var newcellidx int
+	switch g.maze.agents[params.AgentID].ThetaDeg {
+	case 0:
+		newcellidx = currentcellidx + 1
+	case 90:
+		newcellidx = currentcellidx + g.maze.p.M
+	case 180:
+		newcellidx = currentcellidx - 1
+	case 270:
+		newcellidx = currentcellidx - g.maze.p.M
+	default:
+		return errors.New("invalid theta found in existing agent state")
+	}
+
+	// make sure we're not trying to drive off the maze
+	if newcellidx < 0 || newcellidx > (len(g.maze.cells)-1) {
+		return errors.New("nope, you can't drive off the maze, sorry - but there SHOULD be a wall here!")
+	}
+
+	// now acutally update agent
+	// don't forget that the agent isn't aware of its surroundings
+	// so we need to tell it CellX and CellY
+	g.maze.agents[params.AgentID].Cellnum = newcellidx
+	g.maze.agents[params.AgentID].CellX = g.maze.cells[newcellidx].CX
+	g.maze.agents[params.AgentID].CellY = g.maze.cells[newcellidx].CY
+
+	// done
+	return nil
+}
+
+// set cell values for display purposes
+func (g *Game) RemoteSetCellValues(params RemoteParams, ret *int) error {
+
+	// validate agent index
+	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
+		return errors.New("invalid agent index")
+	}
+
+	// validate cell list length
+	if len(params.Data) != len(g.maze.cells) {
+		return errors.New("incorrect cell list length")
+	}
+
+	// set cell values
+	for i, cv := range params.Data {
+		g.maze.cells[i].Value = cv
+	}
+
+	return nil
+}
+
+func (g *Game) RemoteSetAgentState(state RemoteAgentState, ret *int) error {
+
+	// make sure agent idx is valid
+	if state.AgentID < 0 || state.AgentID > (len(g.maze.agents)-1) {
+		return errors.New("invalid agent index")
+	}
+
+	// set agent state appropriately
+	if state.ThetaDeg != 0 && state.ThetaDeg != 90 && state.ThetaDeg != 180 && state.ThetaDeg != 270 {
+		return errors.New("invalid theta")
+	}
+	g.maze.agents[state.AgentID].Cellnum = state.CellIdx
+	g.maze.agents[state.AgentID].CellX = g.maze.cells[state.CellIdx].CX
+	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY
+	g.maze.agents[state.AgentID].ThetaDeg = state.ThetaDeg
+
+	return nil
+
+}
+
+func (g *Game) RemoteObserveAgentWalls(params RemoteParams, ret *[]int) error {
+
+	// validate agent index
+	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
+		return errors.New("invalid agent ID")
+	}
+
+	// get wall indices and types
+	agentwallidx, agentwalltype, err := g.maze.getAgentWallState(params.AgentID)
+	if err != nil {
+		return err
+	}
+	//fmt.Printf("Wall indices relative to agent: %v\n", agentwallidx)
+	//fmt.Printf("Wall types relative to agent: %v\n", agentwalltype)
+
+	// set walls to be observed in simulator
+	wallsobserved := make([]int, 0)
+	for i, widx := range agentwallidx {
+		if agentwalltype[i] != 0 {
+			wallsobserved = append(wallsobserved, widx)
+		}
+	}
+	g.maze.setWallsObserved(wallsobserved)
+
+	// set return
+	returnwalls := make([]int, len(agentwalltype))
+	for i, wt := range agentwalltype {
+		if wt != W_none {
+			returnwalls[i] = 1
+		} else {
+			returnwalls[i] = 0
+		}
+	}
+	*ret = returnwalls
+
+	return nil
+}
+
+// serve up our RPCs
+func ServeRPCs(g *Game) error {
+	rpc.Register(g)
+	rpc.HandleHTTP()
+	l, err := net.Listen("tcp", ":1234")
+	if err != nil {
+		log.Fatal("Error listening - is the server already running?")
+		return err
+	}
+	go http.Serve(l, nil)
+	log.Println("RPCs are being served!")
+	return nil
+}

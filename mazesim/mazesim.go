@@ -1,0 +1,59 @@
+// mazesim.go
+//
+// This program leverages the mazeviz package to launch a maze simulation
+// server on your local machine. The only thing you should really touch in this
+// program is the Agent Initialization.
+//
+// Author: M. Kokko
+// Updated: 05-Jan-2025
+
+package main
+
+import (
+	"dc-maze/mazeviz"
+	"flag"
+	"image/color"
+	"log"
+
+	"github.com/hajimehoshi/ebiten/v2"
+)
+
+func main() {
+
+	// command line arguments
+	ipflag := flag.String("i", "", "name of input json file")
+	flag.Parse()
+	if *ipflag == "" {
+		*ipflag = "defaultmaze.json"
+		log.Println("No input maze specified, using default")
+	}
+
+	// create a new game
+	game, err := mazeviz.Newgame(mazeviz.M_mazesim)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// load maze from json or specify default size
+	ww, wh, err := game.Loadmaze(*ipflag)
+	if err != nil {
+		log.Fatalf("error loading maze: %v\n", err)
+	}
+
+	// for now manually add agent(s) and starting configurations
+	// using an odd starting configuraiton just to demonstrate functionality
+	// TODO: read this from a yaml file
+	game.Addagent(24, 180, color.RGBA{0x00, 0x00, 0xff, 0x50})
+
+	mazeviz.ServeRPCs(game)
+
+	// configure window
+	ebiten.SetWindowSize(ww, wh)
+	ebiten.SetWindowTitle("Maze Generator")
+
+	// run game
+	if err = ebiten.RunGame(game); err != nil {
+		log.Fatalf("error running game: %v\n", err)
+	}
+
+}

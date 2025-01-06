@@ -1,0 +1,51 @@
+// Author: M. Kokko
+// Updated 05-Jan-2025
+package mazeviz
+
+import (
+	"image/color"
+	"math"
+
+	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
+)
+
+type Agent struct {
+	Cellnum   int
+	CellX     float32
+	CellY     float32
+	CellSize  float32
+	LineWidth float32
+	ThetaDeg  int // [degrees] // TODO: integer degrees is weird, used to avoid precision issues in comparison. maybe only allow four rotation states
+	Color     color.RGBA
+}
+
+func (a *Agent) Draw(screen *ebiten.Image) {
+	whiteImage.Fill(color.White)
+
+	var path vector.Path
+	theta := float64(a.ThetaDeg) * math.Pi / 180.0
+	path.MoveTo(a.CellX+0.4*a.CellSize*float32(math.Sin(theta)), a.CellY-0.4*a.CellSize*float32(math.Cos(theta)))
+	path.LineTo(a.CellX+0.25*a.CellSize*float32(math.Cos(theta))-0.4*a.CellSize*float32(math.Sin(theta)), a.CellY+0.25*a.CellSize*float32(math.Sin(theta))+0.4*a.CellSize*float32(math.Cos(theta)))
+	path.LineTo(a.CellX-0.25*a.CellSize*float32(math.Cos(theta))-0.4*a.CellSize*float32(math.Sin(theta)), a.CellY-0.25*a.CellSize*float32(math.Sin(theta))+0.4*a.CellSize*float32(math.Cos(theta)))
+	path.Close()
+
+	/*op := &vector.StrokeOptions{}
+	op.LineCap = vector.LineCapRound
+	op.LineJoin = vector.LineJoinRound
+	op.Width = a.LineWidth*/
+	vs, is := path.AppendVerticesAndIndicesForFilling([]ebiten.Vertex{}, []uint16{})
+
+	for i := range vs {
+		vs[i].SrcX = 1
+		vs[i].SrcY = 1
+		vs[i].ColorR = float32(a.Color.R) / 255
+		vs[i].ColorG = float32(a.Color.G) / 255
+		vs[i].ColorB = float32(a.Color.B) / 255
+		vs[i].ColorA = 0.5
+	}
+	screen.DrawTriangles(vs, is, whiteSubImage, &ebiten.DrawTrianglesOptions{
+		AntiAlias: false,
+		FillRule:  ebiten.FillRuleNonZero,
+	})
+}
