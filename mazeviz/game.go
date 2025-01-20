@@ -3,11 +3,12 @@
 package mazeviz
 
 import (
-	"dc-maze/mazeio"
 	"errors"
 	"image"
 	"image/color"
 	"math"
+
+	"github.com/ENGG-415/dc-tools/mazeio"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
