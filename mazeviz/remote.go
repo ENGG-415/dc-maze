@@ -4,32 +4,15 @@ package mazeviz
 
 import (
 	"errors"
-	"image/color"
 	"log"
 	"net"
 	"net/http"
 	"net/rpc"
+
+	"github.com/ENGG-415/dc-tools/mazeconnect"
 )
 
-type RemoteParams struct {
-	AgentID  int
-	StepSize int // [# cells] +: forward, -:backward, 0: no step, just return
-	TurnDeg  int // 90 or -90 ONLY
-	Color    color.RGBA
-	Data     []float32
-}
-
-type RemoteAgentState struct {
-	AgentID  int
-	CellIdx  int
-	ThetaDeg int
-}
-
-type RemoteReturn struct {
-	CellID int
-}
-
-func (g *Game) RemoteAddPath(params RemoteParams, ret *int) error {
+func (g *Game) RemoteAddPath(params mazeconnect.RemoteParams, ret *int) error {
 	intslice := make([]int, len(params.Data))
 	for i, cidx := range params.Data {
 		intslice[i] = int(cidx)
@@ -38,7 +21,7 @@ func (g *Game) RemoteAddPath(params RemoteParams, ret *int) error {
 	return nil
 }
 
-func (g *Game) RemoteTurnAgent(params RemoteParams, ret *int) error {
+func (g *Game) RemoteTurnAgent(params mazeconnect.RemoteParams, ret *int) error {
 
 	// make sure agent idx is valid
 	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
@@ -72,7 +55,7 @@ func (g *Game) RemoteTurnAgent(params RemoteParams, ret *int) error {
 	return nil
 }
 
-func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
+func (g *Game) RemoteStepAgent(params mazeconnect.RemoteParams, ret *int) error {
 
 	// validate agent index
 	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
@@ -81,7 +64,7 @@ func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
 
 	// validate step size
 	if params.StepSize != 1 {
-		return errors.New("invalid step size = must be 1 for now!")
+		return errors.New("invalid step size = must be 1 for now")
 	}
 
 	// get local wall state
@@ -92,7 +75,7 @@ func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
 
 	// don't allow driving into a wall
 	if agentwalltype[0] != W_none {
-		return errors.New("sorry, cannot drive into a wall!")
+		return errors.New("sorry, cannot drive into a wall")
 	}
 
 	// now we can move, preserving orientation
@@ -113,7 +96,7 @@ func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
 
 	// make sure we're not trying to drive off the maze
 	if newcellidx < 0 || newcellidx > (len(g.maze.cells)-1) {
-		return errors.New("nope, you can't drive off the maze, sorry - but there SHOULD be a wall here!")
+		return errors.New("nope, you can't drive off the maze, sorry - but there SHOULD be a wall here")
 	}
 
 	// now acutally update agent
@@ -128,7 +111,7 @@ func (g *Game) RemoteStepAgent(params RemoteParams, ret *int) error {
 }
 
 // set cell values for display purposes
-func (g *Game) RemoteSetCellValues(params RemoteParams, ret *int) error {
+func (g *Game) RemoteSetCellValues(params mazeconnect.RemoteParams, ret *int) error {
 
 	// validate agent index
 	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {
@@ -148,7 +131,7 @@ func (g *Game) RemoteSetCellValues(params RemoteParams, ret *int) error {
 	return nil
 }
 
-func (g *Game) RemoteSetAgentState(state RemoteAgentState, ret *int) error {
+func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int) error {
 
 	// make sure agent idx is valid
 	if state.AgentID < 0 || state.AgentID > (len(g.maze.agents)-1) {
@@ -168,7 +151,7 @@ func (g *Game) RemoteSetAgentState(state RemoteAgentState, ret *int) error {
 
 }
 
-func (g *Game) RemoteObserveAgentWalls(params RemoteParams, ret *[]int) error {
+func (g *Game) RemoteObserveAgentWalls(params mazeconnect.RemoteParams, ret *[]int) error {
 
 	// validate agent index
 	if params.AgentID < 0 || params.AgentID > (len(g.maze.agents)-1) {

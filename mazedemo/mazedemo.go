@@ -10,10 +10,11 @@
 package main
 
 import (
-	"dc-maze/mazeconnect"
 	"image/color"
 	"log"
 	"time"
+
+	"github.com/ENGG-415/dc-tools/mazeconnect"
 )
 
 func main() {

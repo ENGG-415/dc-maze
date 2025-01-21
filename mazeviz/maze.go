@@ -73,6 +73,7 @@ func (m *Maze) getAgentWallState(agentidx int) (agentwallidx []int, agentwalltyp
 	// make sure agent index is valid
 	if agentidx < 0 || agentidx > (len(m.agents)-1) {
 		err = errors.New("invalid agent index")
+		return
 	}
 
 	// get wall indices for current cell

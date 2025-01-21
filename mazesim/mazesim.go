@@ -49,7 +49,7 @@ func main() {
 
 	// configure window
 	ebiten.SetWindowSize(ww, wh)
-	ebiten.SetWindowTitle("Maze Generator")
+	ebiten.SetWindowTitle("Maze Simulator")
 
 	// run game
 	if err = ebiten.RunGame(game); err != nil {
