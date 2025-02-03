@@ -18,9 +18,13 @@ type Agent struct {
 	LineWidth float32
 	ThetaDeg  int // [degrees] // TODO: integer degrees is weird, used to avoid precision issues in comparison. maybe only allow four rotation states
 	Color     color.RGBA
+	Visible   bool
 }
 
 func (a *Agent) Draw(screen *ebiten.Image) {
+	if !a.Visible {
+		return
+	}
 	whiteImage.Fill(color.White)
 
 	var path vector.Path

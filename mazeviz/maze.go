@@ -155,7 +155,7 @@ func (m *Maze) cell2rowcol(cellidx int) (row int, col int, err error) {
 	return
 }
 
-func (m *Maze) Addagent(cellnum int, theta int, color color.RGBA) {
+func (m *Maze) Addagent(cellnum int, theta int, color color.RGBA, visible bool) {
 
 	if cellnum < 0 || cellnum >= m.p.M*m.p.N {
 		log.Fatal("agent cell index out of bounds")
@@ -168,6 +168,7 @@ func (m *Maze) Addagent(cellnum int, theta int, color color.RGBA) {
 	a.CellX = m.cells[cellnum].CX // + a.CellSize/2
 	a.CellY = m.cells[cellnum].CY // + a.CellSize/2
 	a.Color = color
+	a.Visible = visible
 	m.agents = append(m.agents, *a)
 }
 
