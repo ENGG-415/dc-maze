@@ -1,6 +1,8 @@
 github.com/BurntSushi/xgb v0.0.0-20160522181843-27f122750802/go.mod h1:IVnqGOEym/WlBOVXweHU+Q+/VP0lqqI8lqeDx9IjBqo=
 github.com/ENGG-415/dc-tools v0.0.0-20250120152819-30895ba60bb3 h1:8jixVikNv2Tq3tqQXGoVrzgrJkGzj57t5S/ITV0FpxY=
 github.com/ENGG-415/dc-tools v0.0.0-20250120152819-30895ba60bb3/go.mod h1:1PunFQSUZiP0vCTdKObxV2erB33X8FsLyEPbIlxMhak=
+github.com/ENGG-415/dc-tools v0.0.0-20250211213611-0b0f06e41c52 h1:kj+frafSTuIKXMLGnHuChFXbXeooWUP9uIS2f4MUe+g=
+github.com/ENGG-415/dc-tools v0.0.0-20250211213611-0b0f06e41c52/go.mod h1:1PunFQSUZiP0vCTdKObxV2erB33X8FsLyEPbIlxMhak=
 github.com/ebitengine/gomobile v0.0.0-20240911145611-4856209ac325 h1:Gk1XUEttOk0/hb6Tq3WkmutWa0ZLhNn/6fc6XZpM7tM=
 github.com/ebitengine/gomobile v0.0.0-20240911145611-4856209ac325/go.mod h1:ulhSQcbPioQrallSuIzF8l1NKQoD7xmMZc5NxzibUMY=
 github.com/ebitengine/hideconsole v1.0.0 h1:5J4U0kXF+pv/DhiXt5/lTz0eO5ogJ1iXb8Yj1yReDqE=

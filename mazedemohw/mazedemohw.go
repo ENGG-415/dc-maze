@@ -21,7 +21,7 @@ func main() {
 	// variables
 	var err error
 	//var wallstate []int
-	waittime := 1 * time.Second
+	waittime := 5 * time.Second
 
 	// connect to simulator
 	// the mode parameter passed to conn.Init() is how you will switch
@@ -34,12 +34,22 @@ func main() {
 	log.Println("Connection established")
 
 	for {
-		// step forward
-		err = conn.StepForward(0)
+
+		/*
+			// step forward
+			err = conn.StepForward(0)
+			if err != nil {
+				log.Fatalf("Couldn't step agent: %v\n", err)
+			}
+			log.Println("Agent stepped one cell forward")
+		*/
+
+		// observe walls
+		wallstate, err := conn.ObserveWalls(0)
 		if err != nil {
-			log.Fatalf("Couldn't step agent: %v\n", err)
+			log.Fatalf("Couldn't observe walls: %v\n", err)
 		}
-		log.Println("Agent stepped one cell forward")
+		log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
 
 		// wait
 		time.Sleep(waittime)

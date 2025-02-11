@@ -3,12 +3,12 @@ module dc-maze
 go 1.23.4
 
 require (
-	github.com/ENGG-415/dc-tools v0.0.0-20250120152819-30895ba60bb3
 	github.com/hajimehoshi/ebiten v1.12.12
 	github.com/hajimehoshi/ebiten/v2 v2.8.6
 )
 
 require (
+	github.com/ENGG-415/dc-tools v0.0.0-20250211213611-0b0f06e41c52 // indirect
 	github.com/ebitengine/gomobile v0.0.0-20240911145611-4856209ac325 // indirect
 	github.com/ebitengine/hideconsole v1.0.0 // indirect
 	github.com/ebitengine/purego v0.8.0 // indirect
