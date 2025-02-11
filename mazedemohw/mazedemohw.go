@@ -35,21 +35,21 @@ func main() {
 
 	for {
 
-		/*
-			// step forward
-			err = conn.StepForward(0)
-			if err != nil {
-				log.Fatalf("Couldn't step agent: %v\n", err)
-			}
-			log.Println("Agent stepped one cell forward")
-		*/
-
-		// observe walls
-		wallstate, err := conn.ObserveWalls(0)
+		// step forward
+		err = conn.StepForward(0)
 		if err != nil {
-			log.Fatalf("Couldn't observe walls: %v\n", err)
+			log.Fatalf("Couldn't step agent: %v\n", err)
 		}
-		log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
+		log.Println("Agent stepped one cell forward")
+
+		/*
+			// observe walls
+			wallstate, err := conn.ObserveWalls(0)
+			if err != nil {
+				log.Fatalf("Couldn't observe walls: %v\n", err)
+			}
+			log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
+		*/
 
 		// wait
 		time.Sleep(waittime)
