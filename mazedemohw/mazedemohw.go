@@ -31,7 +31,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
 	}
-	log.Println("Connection established")
+	log.Println("Connection established!")
 
 	for {
 
