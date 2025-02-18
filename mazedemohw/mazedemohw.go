@@ -10,7 +10,9 @@
 package main
 
 import (
+	"bufio"
 	"log"
+	"os"
 	"time"
 
 	"github.com/ENGG-415/dc-tools/mazeconnect"
@@ -27,6 +29,21 @@ func main() {
 	// the mode parameter passed to conn.Init() is how you will switch
 	// between the simulator and the hardware maze
 	conn := new(mazeconnect.MazeConnection)
+
+	var myaddr string
+	file, err := os.Open("/etc/engg415-robot-ip.txt")
+	if err != nil {
+		log.Println("Couldn't open IP address file... using default.")
+	} else {
+		scanner := bufio.NewScanner(file)
+		scanner.Split(bufio.ScanLines)
+		scanner.Scan()
+		myaddr = scanner.Text()
+		log.Println("Read: ", myaddr)
+		conn.SetAddr(myaddr)
+	}
+
+	//conn.SetAddr("192.168.88.225:2390")
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
@@ -43,7 +60,7 @@ func main() {
 		}
 		log.Println("Agent stepped one cell forward")
 
-		/*
+		/**/
 		// observe walls
 		wallstate, err := conn.ObserveWalls(0)
 		if err != nil {
@@ -51,7 +68,7 @@ func main() {
 		}
 		log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
 		/**/
-	
+
 		// wait
 		time.Sleep(waittime)
 	}
