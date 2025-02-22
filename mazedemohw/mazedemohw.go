@@ -28,7 +28,7 @@ func main() {
 	// between the simulator and the hardware maze
 	conn := new(mazeconnect.MazeConnection)
 
-	//conn.SetAddr("192.168.1.117:2390")  // for Mike testing at home
+	conn.SetAddr("192.168.1.120:2390") // for Mike testing at home
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
@@ -36,6 +36,15 @@ func main() {
 	log.Println("Connection established!") // TODO: this isn't really true...
 
 	for {
+
+		// get debug data
+		debugstr, err := conn.RetrieveDebugData()
+		if err != nil {
+			log.Printf("error: %v\n", err)
+		}
+		log.Printf("[DEBUG] %v\n", debugstr)
+
+		time.Sleep(waittime)
 
 		// step forward
 		err = conn.StepForward(0)
