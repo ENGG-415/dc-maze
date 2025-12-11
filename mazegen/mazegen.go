@@ -57,18 +57,17 @@ func main() {
 	}
 
 	// load maze from json or specify default size
-	var ww, wh int
 	if *ipflag != "" {
-		ww, wh, err = game.Loadmaze(*ipflag)
+		_, _, err = game.Loadmaze(*ipflag)
 	} else {
-		ww, wh, err = game.Newmaze(*mpflag, *npflag)
+		_, _, err = game.Newmaze(*mpflag, *npflag)
 	}
 	if err != nil {
 		log.Fatalf("error loading maze: %v\n", err)
 	}
 
 	// configure window
-	ebiten.SetWindowSize(ww, wh)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle("Maze Generator")
 
 	// run game

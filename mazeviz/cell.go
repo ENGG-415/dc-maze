@@ -52,6 +52,7 @@ func (c *Cell) UpdateGeometry(p Mazeparams) {
 	c.Xmax = c.Xmin + float32(c.Size)
 	c.Ymin = float32(c.Y)
 	c.Ymax = c.Ymin + float32(c.Size)
+	celltextinit(float64(p.CSZ) / 2)
 }
 
 func celltextinit(fontsize float64) {

@@ -8,10 +8,11 @@ import (
 )
 
 type Path struct {
-	X     []float32
-	Y     []float32
-	Color color.RGBA
-	Width float32
+	Cellnums []int
+	X        []float32
+	Y        []float32
+	Color    color.RGBA
+	Width    float32
 }
 
 func (p *Path) Draw(screen *ebiten.Image) {

@@ -29,8 +29,8 @@ type Wall struct {
 
 // Terminology:
 // (x,y) coordinates relative to maze vs. (X,Y) coordinates relative to screen
-// NodeA: lower node of vertical lines, left node of horizontal lines
-// NodeB: upper node of vertical lines, right node of horizontal lines
+// NodeA: upper node of vertical lines, left node of horizontal lines
+// NodeB: lower node of vertical lines, right node of horizontal lines
 func (w *Wall) UpdateGeometry(p Mazeparams) {
 
 	nax := w.NodeA % (p.M + 1)
@@ -45,9 +45,9 @@ func (w *Wall) UpdateGeometry(p Mazeparams) {
 	w.Y1 = float32(p.CSP)/2 + float32((p.M-nbx)*p.CSK)
 
 	w.Xmin = w.X0 - float32(p.CSP)/2
-	w.Xmax = w.X0 + float32(p.CSP)/2
-	w.Ymin = w.Y1 + float32(p.CSP)/2
-	w.Ymax = w.Y0 - float32(p.CSP)/2
+	w.Xmax = w.X1 + float32(p.CSP)/2
+	w.Ymin = w.Y0 - float32(p.CSP)/2
+	w.Ymax = w.Y1 + float32(p.CSP)/2
 	w.Width = float32(p.CSP)
 
 }

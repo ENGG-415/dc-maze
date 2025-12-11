@@ -4,7 +4,6 @@ package mazeviz
 
 import (
 	"image/color"
-	"log"
 	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -28,8 +27,6 @@ func (a *Agent) UpdateGeometry(p Mazeparams) {
 	col := int(math.Floor(float64(a.Cellnum) / float64(p.M)))
 	a.CellX = float32(p.CSP+p.CSK*col) + float32(p.CSZ)/2
 	a.CellY = float32(p.CSP+(p.M-row-1)*(p.CSK)) + float32(p.CSZ)/2
-	// print agent position for debugging
-	log.Printf("Agent at cell %d: (X,Y)=(%.1f,%.1f)\n", a.Cellnum, a.CellX, a.CellY)
 }
 
 func (a *Agent) Draw(screen *ebiten.Image) {

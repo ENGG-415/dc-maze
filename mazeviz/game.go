@@ -4,9 +4,9 @@ package mazeviz
 
 import (
 	"errors"
-	"fmt"
 	"image"
 	"image/color"
+	"log"
 	"math"
 
 	"github.com/ENGG-415/dc-tools/mazeio"
@@ -27,9 +27,11 @@ func (p *Mazeparams) Setparams(m, n, windowsize int) {
 }
 
 type Game struct {
-	image *ebiten.Image
-	maze  *Maze
-	mode  Mazemode
+	image              *ebiten.Image
+	maze               *Maze
+	mode               Mazemode
+	lastEnforcedWidth  int // track last window size we enforced to avoid redundant SetWindowSize calls
+	lastEnforcedHeight int
 }
 
 type Mazemode int
@@ -48,12 +50,22 @@ var (
 	whiteSubImage = whiteImage.SubImage(image.Rect(1, 1, 2, 2)).(*ebiten.Image)
 )
 
-func (g *Game) Loadmaze(jsonfilename string, windowsize int) (ww int, wh int, err error) {
+// GetDefaultWindowSize returns the initial window size as 75% of monitor height
+func GetDefaultWindowSize() int {
+	m := ebiten.Monitor()
+	_, mh := m.Size()
+	return (mh * 3) / 4 // 75% of monitor height
+}
+
+func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 
 	// default values
 	ww = 0
 	wh = 0
 	err = nil
+
+	// get default window size
+	windowsize := GetDefaultWindowSize()
 
 	// load a maze configuration from json
 	readmaze, err := mazeio.Readjsonmaze(jsonfilename)
@@ -260,6 +272,21 @@ func (g *Game) Update() error {
 	if err != nil {
 		return err
 	}
+
+	// enforce square window by checking current size and setting if needed
+	ww, wh := ebiten.WindowSize()
+	if ww != wh {
+		// Use the calculated maze size (WW/WH are already optimized for the maze)
+		sqsize := min(g.maze.p.WW, g.maze.p.WH)
+		// Ensure even size to avoid odd pixel rows
+		sqsize = sqsize - (sqsize % 2)
+		if g.lastEnforcedWidth != sqsize || g.lastEnforcedHeight != sqsize {
+			ebiten.SetWindowSize(sqsize, sqsize)
+			g.lastEnforcedWidth = sqsize
+			g.lastEnforcedHeight = sqsize
+		}
+	}
+
 	return nil
 }
 
@@ -267,9 +294,10 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.maze.Draw(screen)
 }
 
+// TODO: resizing is still a bit wonky
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
 
-	// get square size
+	// get square size - take the minimum of width and height to maintain square aspect ratio
 	windowsize := min(outsideWidth, outsideHeight)
 
 	// handle layout changes
@@ -278,7 +306,7 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeigh
 		g.maze.p.OutsideHeight = outsideHeight
 		g.maze.p.Setparams(g.maze.p.M, g.maze.p.N, windowsize)
 		g.maze.UpdateMaze()
-		fmt.Println("Layout changed: ", outsideWidth, " x ", outsideHeight)
+		log.Println("Layout changed: ", outsideWidth, " x ", outsideHeight)
 	}
 
 	return windowsize, windowsize

@@ -41,10 +41,9 @@ type Maze struct {
 // add a path (e.g. to show where robot went in the maze)
 func (m *Maze) addPath(cellindices []int, color color.RGBA) error {
 	path := new(Path)
+
 	for _, cidx := range cellindices {
-		if cidx < 0 || cidx > (len(m.cells)-1) {
-			return errors.New("invalid cell index in path list")
-		}
+		path.Cellnums = append(path.Cellnums, cidx)
 		path.X = append(path.X, m.cells[cidx].CX)
 		path.Y = append(path.Y, m.cells[cidx].CY)
 	}
@@ -242,8 +241,8 @@ func NewMaze(mode Mazemode, p Mazeparams) (*Maze, error) {
 		// add column of vertical walls
 		for topIdx := 1; topIdx <= p.M; topIdx++ {
 			w := new(Wall)
-			w.NodeA = basenode + topIdx - 1
-			w.NodeB = basenode + topIdx
+			w.NodeA = basenode + topIdx
+			w.NodeB = basenode + topIdx - 1
 			w.Type = W_none
 			w.UpdateGeometry(p)
 			m.walls = append(m.walls, *w)
@@ -277,9 +276,15 @@ func (m *Maze) UpdateMaze() {
 		m.agents[i].UpdateGeometry(m.p)
 	}
 
-	// print all cell indices and positions for debugging
-	for _, c := range m.cells {
-		log.Printf("Cell %d: (X,Y)=(%.1f,%.1f)\n", c.Cellnum, c.CX, c.CY)
+	// updating paths is a bit different because cell information is needed
+	// we could re-code the cell mapping math in Path, but easier just to pull from Cell
+	// TODO: add helper functions to calculate all cell/maze geometry
+	for i := range m.paths {
+		for cellIdx := 0; cellIdx < len(m.paths[i].Cellnums); cellIdx++ {
+			cidx := m.paths[i].Cellnums[cellIdx]
+			m.paths[i].X[cellIdx] = m.cells[cidx].CX
+			m.paths[i].Y[cellIdx] = m.cells[cidx].CY
+		}
+		m.paths[i].Width = float32(m.p.CSP)
 	}
-
 }
