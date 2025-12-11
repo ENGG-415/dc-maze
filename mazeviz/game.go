@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -14,15 +15,15 @@ import (
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
 )
 
-func (p *Mazeparams) Setparams(m int, n int) {
-	p.M = m
-	p.N = n
+func (p *Mazeparams) Setparams(m, n, windowsize int) {
+	p.M = m // # of rows
+	p.N = n // # of columns
 	numcells := max(m, n)
-	p.CSZ = int(math.Round(708.0 / (1.1*float64(numcells) + 0.1)))
-	p.CSP = int(math.Floor(((708.0 - float64(numcells*p.CSZ)) / float64(numcells+1))))
+	p.CSZ = int(math.Round(float64(windowsize) / (1.1*float64(numcells) + 0.1))) //708
+	p.CSP = int(math.Floor(((float64(windowsize) - float64(numcells*p.CSZ)) / float64(numcells+1))))
 	p.CSK = p.CSZ + p.CSP
-	p.WW = p.CSP + n*p.CSK
-	p.WH = p.CSP + m*p.CSK
+	p.WW = p.CSP + n*p.CSK // used in window size BUT! window size can't be an odd number of pixels (why??) -> bumps odd number down by one
+	p.WH = p.CSP + m*p.CSK // used in window size BUT! window size can't be an odd number of pixels (why??) -> bumps odd number down by one
 }
 
 type Game struct {
@@ -47,7 +48,7 @@ var (
 	whiteSubImage = whiteImage.SubImage(image.Rect(1, 1, 2, 2)).(*ebiten.Image)
 )
 
-func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
+func (g *Game) Loadmaze(jsonfilename string, windowsize int) (ww int, wh int, err error) {
 
 	// default values
 	ww = 0
@@ -62,7 +63,7 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 
 	// set parameters
 	p := new(Mazeparams)
-	p.Setparams(int(readmaze.M), int(readmaze.N))
+	p.Setparams(int(readmaze.M), int(readmaze.N), windowsize)
 	ww = p.WW
 	wh = p.WH
 
@@ -190,7 +191,7 @@ func (g *Game) Newmaze(m, n int) (ww int, wh int, err error) {
 	err = nil
 
 	p := new(Mazeparams)
-	p.Setparams(m, n)
+	p.Setparams(m, n, ww)
 	mz, err := NewMaze(g.mode, *p)
 	if err != nil {
 		return
@@ -267,6 +268,18 @@ func (g *Game) Draw(screen *ebiten.Image) {
 }
 
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
-	s := ebiten.Monitor().DeviceScaleFactor()
-	return int(float64(outsideWidth) * s), int(float64(outsideHeight) * s)
+
+	// get square size
+	windowsize := min(outsideWidth, outsideHeight)
+
+	// handle layout changes
+	if g.maze.p.OutsideWidth != outsideWidth || g.maze.p.OutsideHeight != outsideHeight {
+		g.maze.p.OutsideWidth = outsideWidth
+		g.maze.p.OutsideHeight = outsideHeight
+		g.maze.p.Setparams(g.maze.p.M, g.maze.p.N, windowsize)
+		g.maze.UpdateMaze()
+		fmt.Println("Layout changed: ", outsideWidth, " x ", outsideHeight)
+	}
+
+	return windowsize, windowsize
 }

@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"image/color"
+	"math"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/vector"
@@ -19,10 +20,36 @@ const (
 )
 
 type Wall struct {
+	NodeA, NodeB           int
 	X0, Y0, X1, Y1         float32 // line endpoints
 	Xmin, Xmax, Ymin, Ymax float32
 	Width                  float32
 	Type                   Walltype
+}
+
+// Terminology:
+// (x,y) coordinates relative to maze vs. (X,Y) coordinates relative to screen
+// NodeA: lower node of vertical lines, left node of horizontal lines
+// NodeB: upper node of vertical lines, right node of horizontal lines
+func (w *Wall) UpdateGeometry(p Mazeparams) {
+
+	nax := w.NodeA % (p.M + 1)
+	nay := int(math.Floor(float64(w.NodeA) / float64(p.M+1)))
+	nbx := w.NodeB % (p.M + 1)
+	nby := int(math.Floor(float64(w.NodeB) / float64(p.M+1)))
+
+	w.X0 = float32(p.CSP)/2 + float32(nay*p.CSK)
+	w.Y0 = float32(p.CSP)/2 + float32((p.M-nax)*p.CSK)
+
+	w.X1 = float32(p.CSP)/2 + float32(nby*p.CSK)
+	w.Y1 = float32(p.CSP)/2 + float32((p.M-nbx)*p.CSK)
+
+	w.Xmin = w.X0 - float32(p.CSP)/2
+	w.Xmax = w.X0 + float32(p.CSP)/2
+	w.Ymin = w.Y1 + float32(p.CSP)/2
+	w.Ymax = w.Y0 - float32(p.CSP)/2
+	w.Width = float32(p.CSP)
+
 }
 
 func (l *Wall) Draw(screen *ebiten.Image) {

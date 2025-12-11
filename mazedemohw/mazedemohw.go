@@ -28,7 +28,7 @@ func main() {
 	// between the simulator and the hardware maze
 	conn := new(mazeconnect.MazeConnection)
 
-	//conn.SetAddr("192.168.1.120:2390") // for Mike testing at home
+	conn.SetAddr("192.168.88.227:2390") // for Mike testing at home
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
@@ -45,8 +45,8 @@ func main() {
 			log.Printf("[DEBUG] %v\n", debugstr)
 
 			time.Sleep(waittime)
-		*/
-		/*
+			/**/
+		/**/
 		// step forward
 		err = conn.StepForward(0)
 		if err != nil {
@@ -57,15 +57,15 @@ func main() {
 		time.Sleep(waittime)
 		/**/
 		/*
-			// observe walls
-			wallstate, err := conn.ObserveWalls(0)
-			if err != nil {
-				log.Fatalf("Couldn't observe walls: %v\n", err)
-			}
-			log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
+				// observe walls
+				wallstate, err := conn.ObserveWalls(0)
+				if err != nil {
+					log.Fatalf("Couldn't observe walls: %v\n", err)
+				}
+				log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
 
-			time.Sleep(waittime)
-			/**/
+				time.Sleep(waittime)
+				/*
 			// turn left
 			err = conn.TurnLeft(0)
 			if err != nil {
@@ -74,7 +74,7 @@ func main() {
 			log.Println("Agent turned left")
 
 			time.Sleep(waittime)
-			/**/
+			/*
 			// turn right
 			err = conn.TurnRight(0)
 			if err != nil {
@@ -83,7 +83,7 @@ func main() {
 			log.Println("Agent turned right")
 
 			time.Sleep(waittime)
-		/**/
+			/**/
 	}
 
 }

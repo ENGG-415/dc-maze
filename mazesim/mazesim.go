@@ -35,7 +35,7 @@ func main() {
 	}
 
 	// load maze from json or specify default size
-	ww, wh, err := game.Loadmaze(*ipflag)
+	ww, wh, err := game.Loadmaze(*ipflag, 708)
 	if err != nil {
 		log.Fatalf("error loading maze: %v\n", err)
 	}
@@ -52,6 +52,7 @@ func main() {
 
 	// configure window
 	ebiten.SetWindowSize(ww, wh)
+	ebiten.SetWindowResizingMode(ebiten.WindowResizingModeEnabled)
 	ebiten.SetWindowTitle("Maze Simulator")
 
 	// run game

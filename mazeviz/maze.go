@@ -12,13 +12,15 @@ import (
 )
 
 type Mazeparams struct {
-	M   int
-	N   int
-	CSZ int
-	CSP int
-	CSK int
-	WW  int
-	WH  int
+	M             int
+	N             int
+	CSZ           int
+	CSP           int
+	CSK           int
+	WW            int
+	WH            int
+	OutsideHeight int
+	OutsideWidth  int
 }
 
 type Interval struct {
@@ -162,11 +164,8 @@ func (m *Maze) Addagent(cellnum int, theta int, color color.RGBA, visible bool) 
 	}
 
 	a := new(Agent)
-	a.CellSize = float32(m.p.CSZ)
 	a.ThetaDeg = theta
 	a.Cellnum = cellnum
-	a.CellX = m.cells[cellnum].CX // + a.CellSize/2
-	a.CellY = m.cells[cellnum].CY // + a.CellSize/2
 	a.Color = color
 	a.Visible = visible
 	m.agents = append(m.agents, *a)
@@ -210,9 +209,11 @@ func (m *Maze) Draw(screen *ebiten.Image) {
 		a.Draw(screen)
 	}
 
-	// TODO: show phantom walls?
+	// TODO: show phantom walls? (walls assumed based on sensor input but not actually walls)
 }
 
+// TODO: ALL OF THIS MATH SHOULD HAPPEN IN UPDATE FUNCTION RATHER THAN AT CREATION TIME
+// SO THAT WE CAN SCALE THE WHOLE DEAL WITH THE WINDOW SIZE
 func NewMaze(mode Mazemode, p Mazeparams) (*Maze, error) {
 	m := new(Maze)
 
@@ -220,65 +221,65 @@ func NewMaze(mode Mazemode, p Mazeparams) (*Maze, error) {
 	m.p = p
 	m.mode = mode
 
+	// add all the cells (in the correct order!)
+	for cellIdx := 0; cellIdx < p.M*p.N; cellIdx++ {
+		c := new(Cell)
+		c.Cellnum = cellIdx
+		c.UpdateGeometry(p)
+		c.Color = color.RGBA{0x50, 0x50, 0x50, 0xff}
+		c.Type = C_none
+		if m.mode == M_mazesim {
+			c.Showtext = true
+		}
+		m.cells = append(m.cells, *c)
+	}
+
+	// add all the walls (in the correct order!)
 	for col := 0; col <= p.N; col++ {
 
+		basenode := col * (p.M + 1)
+
 		// add column of vertical walls
-		y0 := float32(p.CSP)/2 + float32(p.M*p.CSK)
-		for y := y0; y > float32(p.CSP); y -= float32(p.CSK) {
+		for topIdx := 1; topIdx <= p.M; topIdx++ {
 			w := new(Wall)
-			w.X0 = float32(p.CSP)/2 + float32(col*p.CSK)
-			w.Y0 = float32(y)
-			w.X1 = w.X0
-			w.Y1 = w.Y0 - float32(p.CSK)
-			w.Xmin = w.X0 - float32(p.CSP)/2
-			w.Xmax = w.X0 + float32(p.CSP)/2
-			w.Ymin = w.Y1 + float32(p.CSP)/2
-			w.Ymax = w.Y0 - float32(p.CSP)/2
-			w.Width = float32(p.CSP)
+			w.NodeA = basenode + topIdx - 1
+			w.NodeB = basenode + topIdx
 			w.Type = W_none
+			w.UpdateGeometry(p)
 			m.walls = append(m.walls, *w)
 		}
 
-		// add column of horizontal lines and cells
+		// add horizontal walls if not at the last column
 		if col < p.N {
-			for row := 0; row <= p.M; row++ {
-				// horizontal walls
+			for leftIdx := basenode; leftIdx <= (basenode + p.M); leftIdx++ {
 				w := new(Wall)
-				w.X0 = float32(p.CSP)/2 + float32(col*p.CSK)
-				w.Y0 = float32(p.CSP)/2 + float32(p.M-row)*float32(p.CSK)
-				w.X1 = w.X0 + float32(p.CSK)
-				w.Y1 = w.Y0
-				w.Xmin = w.X0 + float32(p.CSP)/2
-				w.Xmax = w.X1 - float32(p.CSP)/2
-				w.Ymin = w.Y0 - float32(p.CSP)/2
-				w.Ymax = w.Y0 + float32(p.CSP)/2
-				w.Width = float32(p.CSP)
+				w.NodeA = leftIdx
+				w.NodeB = leftIdx + p.M + 1
 				w.Type = W_none
+				w.UpdateGeometry(p)
 				m.walls = append(m.walls, *w)
-
-				// cell on top of the wall
-				if row < p.M {
-					c := new(Cell)
-					c.Size = p.CSZ
-					c.X = p.CSP + p.CSK*col
-					c.Y = p.CSP + (p.M-row-1)*(p.CSK)
-					c.CX = float32(c.X) + float32(c.Size)/2
-					c.CY = float32(c.Y) + float32(c.Size)/2
-					c.Xmin = float32(c.X)
-					c.Xmax = c.Xmin + float32(c.Size)
-					c.Ymin = float32(c.Y)
-					c.Ymax = c.Ymin + float32(c.Size)
-					c.Color = color.RGBA{0x50, 0x50, 0x50, 0xff}
-					c.Type = C_none
-					if m.mode == M_mazesim {
-						c.Showtext = true
-					}
-					m.cells = append(m.cells, *c)
-				}
 			}
 		}
 	}
 
 	// return maze
 	return m, nil
+}
+
+func (m *Maze) UpdateMaze() {
+	for i := range m.cells {
+		m.cells[i].UpdateGeometry(m.p)
+	}
+	for i := range m.walls {
+		m.walls[i].UpdateGeometry(m.p)
+	}
+	for i := range m.agents {
+		m.agents[i].UpdateGeometry(m.p)
+	}
+
+	// print all cell indices and positions for debugging
+	for _, c := range m.cells {
+		log.Printf("Cell %d: (X,Y)=(%.1f,%.1f)\n", c.Cellnum, c.CX, c.CY)
+	}
+
 }

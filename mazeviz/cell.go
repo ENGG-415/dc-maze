@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image/color"
 	"log"
+	"math"
 
 	"github.com/hajimehoshi/ebiten/examples/resources/fonts"
 	"github.com/hajimehoshi/ebiten/v2"
@@ -22,6 +23,7 @@ const (
 )
 
 type Cell struct {
+	Cellnum                int
 	X                      int // RELATIVE TO SCREEN (not maze, x/y sawpped in maze)
 	Y                      int // RELATIVE TO SCREEN (not maze, x/y sawpped in maze)
 	Xmin, Xmax, Ymin, Ymax float32
@@ -38,6 +40,20 @@ type Cell struct {
 var labelfontsource *text.GoTextFaceSource
 var labelfontface *text.GoTextFace
 
+func (c *Cell) UpdateGeometry(p Mazeparams) {
+	row := c.Cellnum % p.M
+	col := int(math.Floor(float64(c.Cellnum) / float64(p.M)))
+	c.Size = p.CSZ
+	c.X = p.CSP + p.CSK*col
+	c.Y = p.CSP + (p.M-row-1)*(p.CSK)
+	c.CX = float32(c.X) + float32(c.Size)/2
+	c.CY = float32(c.Y) + float32(c.Size)/2
+	c.Xmin = float32(c.X)
+	c.Xmax = c.Xmin + float32(c.Size)
+	c.Ymin = float32(c.Y)
+	c.Ymax = c.Ymin + float32(c.Size)
+}
+
 func celltextinit(fontsize float64) {
 	s, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.MPlus1pRegular_ttf))
 	if err != nil {
@@ -48,14 +64,6 @@ func celltextinit(fontsize float64) {
 		Source: labelfontsource,
 		Size:   fontsize,
 	}
-}
-
-// TODO: not used
-func (c *Cell) Updpate(x int, y int, color color.RGBA, value float32) {
-	c.X = x
-	c.Y = y
-	c.Color = color
-	c.Value = value
 }
 
 func (c *Cell) Draw(screen *ebiten.Image) {
