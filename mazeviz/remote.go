@@ -144,7 +144,7 @@ func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int)
 	}
 	g.maze.agents[state.AgentID].Cellnum = state.CellIdx
 	g.maze.agents[state.AgentID].CellX = g.maze.cells[state.CellIdx].CX
-	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY
+	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY	
 	g.maze.agents[state.AgentID].ThetaDeg = state.ThetaDeg
 
 	// set flag to draw agent

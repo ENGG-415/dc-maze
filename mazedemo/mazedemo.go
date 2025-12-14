@@ -5,13 +5,15 @@
 // that you will want to use, e.g., for the flood fill assignment
 //
 // Author: M. Kokko
-// Updated: 05-Jan-2025
+// Updated: 14-Dec-2025
 
 package main
 
 import (
 	"image/color"
+	"io"
 	"log"
+	"os"
 	"time"
 
 	"github.com/ENGG-415/dc-tools/mazeconnect"
@@ -23,6 +25,22 @@ func main() {
 	var err error
 	var wallstate []int
 	waittime := 1 * time.Second
+
+	// configure logging
+	Logfid, err := os.OpenFile("log.txt", os.O_CREATE|os.O_APPEND|os.O_RDWR, 0666)
+	if err != nil {
+		log.Panicf("Could not create log file: %v\n", err)
+	}
+	defer Logfid.Close()
+	mux := io.MultiWriter(os.Stdout, Logfid)
+	log.SetOutput(mux)
+	log.SetFlags(log.LstdFlags | log.Lmicroseconds)
+
+	// TODO: when implementing flood fill, you may want to load the actual maze file here
+	// using mazeio.Readjsonmaze() from "github.com/ENGG-415/dc-tools/mazeio"
+	// to simply extract the maze dimensions (m x n) and the goal cell index
+	// your flood fill implementation should not take as input the wall locations,
+	// but you can assume you are starting in the lower left corner
 
 	// connect to simulator
 	// the mode parameter passed to conn.Init() is how you will switch
