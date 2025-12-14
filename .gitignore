@@ -5,6 +5,9 @@
 # solution files
 kokkoff.go
 
+# text file (by default) for logs
+*.txt
+
 # vim files
 *~
 *.sw?
