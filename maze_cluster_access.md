@@ -121,7 +121,7 @@ This method saves you from typing long commands every time. It automates the con
 1. Open (or create) your SSH config file:
 
    - **Mac/Linux:** `nano ~/.ssh/config`
-   - **Windows:** `notepad ~/.ssh/config` (If the file doesn't exist, create a new text file there named `config` with no extension).
+   - **Windows:** `notepad ~/.ssh/config` (If the file doesn't exist, create a new text file there named `config` with **no extension**. If you create `config.txt` it will **NOT** work!).
 
 2. Paste the following configuration at the bottom of the file, replace the `User group1`with your assigned group number. 
 
@@ -190,3 +190,4 @@ Once your key has been applied to the Pi cluster, you will be able to connect to
 If you have any questions or problems connecting, please email computing@thayer.dartmouth.edu or onlinemeng@thayer.dartmouth.edu.
 
 ---
+
