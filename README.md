@@ -3,7 +3,7 @@
 This is a set of maze tools that will allow you to test your Go programs in a simulator and will enable you to build your own mazes. This repository is also used for the first project programming assignment, where you will implement single-agent flood fill for a 5x5 maze in Go. This assignment is designed to increase your familiarity and ability to use some of the these tools, as we will use them throughout the term to supplement our hardware testing in the physical maze.
 
 ## Implementing Single Robot Flood Fill - Individual Assignment Instructions
-Please read through the entirety of [the assignment instructions](https://drive.google.com/file/d/1l-J6rKxQwRFC9oulTa5XkoqsiZSkyG0L/view?usp=sharing) before starting the assignment so you know what to expect, why you are doing this, and so you can budget your time.
+Please read through the entirety of [the assignment instructions](https://drive.google.com/file/d/10rAYc4BqIV6h4KG18Sp-48P6todEb_fS/view?usp=sharing) before starting the assignment so you know what to expect, why you are doing this, and so you can budget your time.
 
 >[!IMPORTANT]
 >This is a fairly open-ended problem, so please know that it is normal and expected to have questions.
