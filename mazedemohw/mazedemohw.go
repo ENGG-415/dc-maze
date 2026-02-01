@@ -36,17 +36,16 @@ func main() {
 	log.Println("Connection established!") // TODO: this isn't really true...
 
 	for {
-		/*
-			// get debug data
-			debugstr, err := conn.RetrieveDebugData()
-			if err != nil {
-				log.Printf("error: %v\n", err)
-			}
-			log.Printf("[DEBUG] %v\n", debugstr)
 
-			time.Sleep(waittime)
-			/**/
-		/**/
+		// get debug data
+		debugstr, err := conn.RetrieveDebugData()
+		if err != nil {
+			log.Printf("error: %v\n", err)
+		}
+		log.Printf("[DEBUG] %v\n", debugstr)
+
+		time.Sleep(2 * waittime)
+
 		// step forward
 		err = conn.StepForward(0)
 		if err != nil {
@@ -54,7 +53,7 @@ func main() {
 		}
 		log.Println("Agent stepped one cell forward")
 
-		time.Sleep(waittime)
+		//time.Sleep(waittime)
 		/**/
 		/*
 				// observe walls
