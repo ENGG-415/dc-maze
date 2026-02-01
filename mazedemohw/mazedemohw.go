@@ -10,7 +10,9 @@
 package main
 
 import (
+	"bufio"
 	"log"
+	"os"
 	"time"
 
 	"github.com/ENGG-415/dc-tools/mazeconnect"
@@ -28,6 +30,16 @@ func main() {
 	// between the simulator and the hardware maze
 	conn := new(mazeconnect.MazeConnection)
 
+	// open a file for writing
+	// open the input text file
+	fileout, err := os.OpenFile("debug.txt", os.O_RDONLY, os.ModePerm)
+	if err != nil {
+		log.Fatalf("Error reading file: %v", err)
+	}
+	defer fileout.Close()
+	writer := bufio.NewWriter(fileout)
+	defer writer.Flush()
+
 	//conn.SetAddr("192.168.88.227:2390") // for Mike testing at home
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
@@ -43,6 +55,11 @@ func main() {
 			log.Printf("error: %v\n", err)
 		}
 		log.Printf("[DEBUG] %v\n", debugstr)
+		_, err = writer.WriteString(debugstr)
+		if err != nil {
+			log.Fatalf("Error writing '%v' to output file\n", debugstr)
+		}
+		writer.Flush()
 
 		time.Sleep(2 * waittime)
 
