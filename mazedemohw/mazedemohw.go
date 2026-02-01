@@ -32,7 +32,7 @@ func main() {
 
 	// open a file for writing
 	// open the input text file
-	fileout, err := os.OpenFile("debug.txt", os.O_RDONLY, os.ModePerm)
+	fileout, err := os.OpenFile("debug.txt", os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0666)
 	if err != nil {
 		log.Fatalf("Error reading file: %v", err)
 	}
