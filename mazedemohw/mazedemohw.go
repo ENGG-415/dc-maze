@@ -49,19 +49,21 @@ func main() {
 
 	for {
 
-		// get debug data
-		debugstr, err := conn.RetrieveDebugData()
-		if err != nil {
-			log.Printf("error: %v\n", err)
-		}
-		log.Printf("[DEBUG] %v\n", debugstr)
-		_, err = writer.WriteString(debugstr)
-		if err != nil {
-			log.Fatalf("Error writing '%v' to output file\n", debugstr)
-		}
-		writer.Flush()
+		/*
+			// get debug data
+			debugstr, err := conn.RetrieveDebugData()
+			if err != nil {
+				log.Printf("error: %v\n", err)
+			}
+			log.Printf("[DEBUG] %v\n", debugstr)
+			_, err = writer.WriteString(debugstr)
+			if err != nil {
+				log.Fatalf("Error writing '%v' to output file\n", debugstr)
+			}
+			writer.Flush()
 
-		time.Sleep(2 * waittime)
+			time.Sleep(2 * waittime)
+		*/
 
 		// step forward
 		err = conn.StepForward(0)
@@ -70,36 +72,34 @@ func main() {
 		}
 		log.Println("Agent stepped one cell forward")
 
-		//time.Sleep(waittime)
-		/**/
-		/*
-				// observe walls
-				wallstate, err := conn.ObserveWalls(0)
-				if err != nil {
-					log.Fatalf("Couldn't observe walls: %v\n", err)
-				}
-				log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
+		time.Sleep(waittime)
 
-				time.Sleep(waittime)
-				/*
-			// turn left
-			err = conn.TurnLeft(0)
-			if err != nil {
-				log.Fatalf("Couldn't turn left with agent: %v\n", err)
-			}
-			log.Println("Agent turned left")
+		// observe walls
+		wallstate, err := conn.ObserveWalls(0)
+		if err != nil {
+			log.Fatalf("Couldn't observe walls: %v\n", err)
+		}
+		log.Printf("Observed wall state (relative to agent [FWD RIGHT REV LEFT]): %v\n", wallstate)
 
-			time.Sleep(waittime)
-			/*
-			// turn right
-			err = conn.TurnRight(0)
-			if err != nil {
-				log.Fatalf("Couldn't turn right with agent: %v\n", err)
-			}
-			log.Println("Agent turned right")
+		time.Sleep(waittime)
 
-			time.Sleep(waittime)
-			/**/
+		// turn left
+		err = conn.TurnLeft(0)
+		if err != nil {
+			log.Fatalf("Couldn't turn left with agent: %v\n", err)
+		}
+		log.Println("Agent turned left")
+
+		time.Sleep(waittime)
+
+		// turn right
+		err = conn.TurnRight(0)
+		if err != nil {
+			log.Fatalf("Couldn't turn right with agent: %v\n", err)
+		}
+		log.Println("Agent turned right")
+
+		time.Sleep(waittime)
 	}
 
 }
