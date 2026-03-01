@@ -23,7 +23,7 @@ func main() {
 	// variables
 	var err error
 	//var wallstate []int
-	waittime := 1 * time.Second
+	waittime := 100 * time.Millisecond
 
 	// connect to simulator
 	// the mode parameter passed to conn.Init() is how you will switch
@@ -40,7 +40,7 @@ func main() {
 	writer := bufio.NewWriter(fileout)
 	defer writer.Flush()
 
-	//conn.SetAddr("192.168.88.227:2390") // for Mike testing at home
+	conn.SetAddr("192.168.88.239:2390") // for Mike testing at home
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
@@ -64,7 +64,7 @@ func main() {
 
 			time.Sleep(2 * waittime)
 		*/
-
+		/**/
 		// step forward
 		err = conn.StepForward(0)
 		if err != nil {
@@ -83,23 +83,28 @@ func main() {
 
 		time.Sleep(waittime)
 
-		// turn left
-		err = conn.TurnLeft(0)
-		if err != nil {
-			log.Fatalf("Couldn't turn left with agent: %v\n", err)
+		if wallstate[0] == 1 && wallstate[1] == 1 && wallstate[3] == 0 {
+
+			// turn left
+			err = conn.TurnLeft(0)
+			if err != nil {
+				log.Fatalf("Couldn't turn left with agent: %v\n", err)
+			}
+			log.Println("Agent turned left")
+
+			time.Sleep(waittime)
+
+		} else if wallstate[0] == 1 && wallstate[1] == 0 && wallstate[3] == 1 {
+
+			// turn right
+			err = conn.TurnRight(0)
+			if err != nil {
+				log.Fatalf("Couldn't turn right with agent: %v\n", err)
+			}
+			log.Println("Agent turned right")
+
+			time.Sleep(waittime)
 		}
-		log.Println("Agent turned left")
-
-		time.Sleep(waittime)
-
-		// turn right
-		err = conn.TurnRight(0)
-		if err != nil {
-			log.Fatalf("Couldn't turn right with agent: %v\n", err)
-		}
-		log.Println("Agent turned right")
-
-		time.Sleep(waittime)
 	}
 
 }
