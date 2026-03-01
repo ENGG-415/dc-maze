@@ -40,7 +40,7 @@ func main() {
 	writer := bufio.NewWriter(fileout)
 	defer writer.Flush()
 
-	conn.SetAddr("192.168.88.239:2390") // for Mike testing at home
+	//conn.SetAddr("192.168.88.239:2390") // for Mike testing at home
 	err = conn.Init(mazeconnect.M_hardware)
 	if err != nil {
 		log.Fatalf("Connection error %v\n", err)
