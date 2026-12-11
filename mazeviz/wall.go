@@ -53,44 +53,28 @@ func (w *Wall) UpdateGeometry(p Mazeparams) {
 }
 
 func (l *Wall) Draw(screen *ebiten.Image) {
-
-	whiteImage.Fill(color.White)
-
 	var path vector.Path
 	path.MoveTo(l.X0, l.Y0)
 	path.LineTo(l.X1, l.Y1)
 
-	op := &vector.StrokeOptions{}
-	op.LineCap = vector.LineCapRound
-	op.LineJoin = vector.LineJoinRound
-	op.Width = l.Width
-	vs, is := path.AppendVerticesAndIndicesForStroke([]ebiten.Vertex{}, []uint16{}, op)
-
-	for i := range vs {
-		vs[i].SrcX = 1
-		vs[i].SrcY = 1
-		switch l.Type {
-		case W_observed:
-			vs[i].ColorR = 0.85
-			vs[i].ColorG = 0
-			vs[i].ColorB = 0
-		case W_latent:
-			vs[i].ColorR = 0.85
-			vs[i].ColorG = 0.5
-			vs[i].ColorB = 0.5
-		case W_none:
-			vs[i].ColorR = 0.5
-			vs[i].ColorG = 0.5
-			vs[i].ColorB = 0.5
-		case W_phantom:
-			vs[i].ColorR = 0.5
-			vs[i].ColorG = 0.85
-			vs[i].ColorB = 0.85
-		}
-		vs[i].ColorA = 1
+	var clr color.RGBA
+	switch l.Type {
+	case W_observed:
+		clr = color.RGBA{0xd9, 0x00, 0x00, 0xff}
+	case W_latent:
+		clr = color.RGBA{0xd9, 0x80, 0x80, 0xff}
+	case W_none:
+		clr = color.RGBA{0x80, 0x80, 0x80, 0xff}
+	case W_phantom:
+		clr = color.RGBA{0x80, 0xd9, 0xd9, 0xff}
 	}
-	screen.DrawTriangles(vs, is, whiteSubImage, &ebiten.DrawTrianglesOptions{
-		AntiAlias: false,
-	})
+
+	dop := &vector.DrawPathOptions{}
+	dop.ColorScale.ScaleWithColor(clr)
+	vector.StrokePath(screen, &path, &vector.StrokeOptions{
+		Width:    l.Width,
+		LineCap:  vector.LineCapRound,
+		LineJoin: vector.LineJoinRound,
+	}, dop)
 
 }

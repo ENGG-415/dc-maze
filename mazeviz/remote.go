@@ -144,16 +144,27 @@ func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int)
 	}
 	g.maze.agents[state.AgentID].Cellnum = state.CellIdx
 	g.maze.agents[state.AgentID].CellX = g.maze.cells[state.CellIdx].CX
-	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY	
+	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY
 	g.maze.agents[state.AgentID].ThetaDeg = state.ThetaDeg
 
 	// set flag to draw agent
-	g.maze.agents[state.AgentID].Visible = true
+	g.maze.agents[state.AgentID].Visible = state.Visible
 
 	return nil
 
 }
 
+// toggle visibility of an agent
+func (g *Game) RemoteToggleAgentState(agentid int, ret *int) error {
+
+	if g.maze.agents[agentid].Visible {
+		g.maze.agents[agentid].Visible = false
+	} else {
+		g.maze.agents[agentid].Visible = true
+	}
+
+	return nil
+}
 func (g *Game) RemoteObserveAgentWalls(params mazeconnect.RemoteParams, ret *[]int) error {
 
 	// validate agent index

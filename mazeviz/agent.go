@@ -1,5 +1,5 @@
 // Author: M. Kokko
-// Updated 05-Jan-2025
+// Updated 10-Dec-2026
 package mazeviz
 
 import (
@@ -33,7 +33,6 @@ func (a *Agent) Draw(screen *ebiten.Image) {
 	if !a.Visible {
 		return
 	}
-	whiteImage.Fill(color.White)
 
 	var path vector.Path
 	theta := float64(a.ThetaDeg) * math.Pi / 180.0
@@ -42,22 +41,12 @@ func (a *Agent) Draw(screen *ebiten.Image) {
 	path.LineTo(a.CellX-0.25*a.CellSize*float32(math.Cos(theta))-0.4*a.CellSize*float32(math.Sin(theta)), a.CellY-0.25*a.CellSize*float32(math.Sin(theta))+0.4*a.CellSize*float32(math.Cos(theta)))
 	path.Close()
 
-	/*op := &vector.StrokeOptions{}
-	op.LineCap = vector.LineCapRound
-	op.LineJoin = vector.LineJoinRound
-	op.Width = a.LineWidth*/
-	vs, is := path.AppendVerticesAndIndicesForFilling([]ebiten.Vertex{}, []uint16{})
+	// original used a fixed alpha of 0.5 and ignored Color.A; preserved here
+	dop := &vector.DrawPathOptions{}
+	dop.ColorScale.ScaleWithColor(color.RGBA{a.Color.R, a.Color.G, a.Color.B, 0xff})
+	dop.ColorScale.ScaleAlpha(0.5)
 
-	for i := range vs {
-		vs[i].SrcX = 1
-		vs[i].SrcY = 1
-		vs[i].ColorR = float32(a.Color.R) / 255
-		vs[i].ColorG = float32(a.Color.G) / 255
-		vs[i].ColorB = float32(a.Color.B) / 255
-		vs[i].ColorA = 0.5
-	}
-	screen.DrawTriangles(vs, is, whiteSubImage, &ebiten.DrawTrianglesOptions{
-		AntiAlias: false,
-		FillRule:  ebiten.FillRuleNonZero,
-	})
+	vector.FillPath(screen, &path, &vector.FillOptions{
+		FillRule: vector.FillRuleNonZero,
+	}, dop)
 }

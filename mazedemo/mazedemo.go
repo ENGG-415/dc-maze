@@ -53,7 +53,7 @@ func main() {
 	log.Println("Connection established")
 
 	// set remote agent state (will work in simulator only!)
-	err = conn.SetAgentState(0, 0, 0)
+	err = conn.SetAgentState(0, 0, 0, true)
 	if err != nil {
 		log.Fatalf("Error setting agent state: %v\n", err)
 	}

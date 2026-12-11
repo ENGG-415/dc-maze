@@ -4,7 +4,6 @@ package mazeviz
 
 import (
 	"errors"
-	"image"
 	"image/color"
 	"log"
 	"math"
@@ -27,7 +26,7 @@ func (p *Mazeparams) Setparams(m, n, windowsize int) {
 }
 
 type Game struct {
-	image              *ebiten.Image
+	//image              *ebiten.Image
 	maze               *Maze
 	mode               Mazemode
 	lastEnforcedWidth  int // track last window size we enforced to avoid redundant SetWindowSize calls
@@ -39,15 +38,6 @@ type Mazemode int
 const (
 	M_mazegen Mazemode = iota
 	M_mazesim
-)
-
-// irritatingly we need this to draw lines
-var (
-	whiteImage = ebiten.NewImage(3, 3)
-
-	// whiteSubImage is an internal sub image of whiteImage.
-	// Use whiteSubImage at DrawTriangles instead of whiteImage in order to avoid bleeding edges.
-	whiteSubImage = whiteImage.SubImage(image.Rect(1, 1, 2, 2)).(*ebiten.Image)
 )
 
 // GetDefaultWindowSize returns the initial window size as 75% of monitor height
@@ -224,7 +214,7 @@ func Newgame(newmode Mazemode) (*Game, error) {
 
 	g := new(Game)
 	g.mode = newmode
-	g.image = new(ebiten.Image)
+	//g.image = new(ebiten.Image)
 	return g, nil
 }
 

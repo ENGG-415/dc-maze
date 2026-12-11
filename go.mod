@@ -3,14 +3,12 @@ module dc-maze
 go 1.24.0
 
 require (
-	github.com/ENGG-415/dc-tools v0.4.8
-	github.com/hajimehoshi/ebiten v1.12.13
+	github.com/ENGG-415/dc-tools v1.2.0
 	github.com/hajimehoshi/ebiten/v2 v2.9.5
 )
 
 //Uncomment these replace statements if using this code in the provided Coursera Labs environment.
 //Please leave commented if running locally.
-//replace github.com/hajimehoshi/ebiten v1.12.13 => /home/coder/go/pkg/mod/github.com/hajimehoshi/ebiten@v1.12.13/
 //replace github.com/hajimehoshi/ebiten/v2 v2.9.5 => /home/coder/go/pkg/mod/github.com/hajimehoshi/ebiten/v2@v2.9.5/
 
 require (

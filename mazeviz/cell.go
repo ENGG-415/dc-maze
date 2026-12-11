@@ -1,17 +1,19 @@
 // Author: M. Kokko
-// Updated 05-Jan-2025
+// Updated 10-Dec-2026
 package mazeviz
 
 import (
 	"bytes"
+	_ "embed"
 	"fmt"
 	"image/color"
 	"log"
 	"math"
+	"sync"
 
-	"github.com/hajimehoshi/ebiten/examples/resources/fonts"
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"github.com/hajimehoshi/ebiten/v2/vector"
 )
 
 type Celltype int
@@ -37,8 +39,14 @@ type Cell struct {
 	Showtext               bool
 }
 
-var labelfontsource *text.GoTextFaceSource
-var labelfontface *text.GoTextFace
+//go:embed PublicSans-Bold.ttf
+var publicSansBold []byte
+
+var (
+	labelfontsource *text.GoTextFaceSource
+	labelfontface   *text.GoTextFace
+	fontOnce        sync.Once
+)
 
 func (c *Cell) UpdateGeometry(p Mazeparams) {
 	row := c.Cellnum % p.M
@@ -56,28 +64,28 @@ func (c *Cell) UpdateGeometry(p Mazeparams) {
 }
 
 func celltextinit(fontsize float64) {
-	s, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.MPlus1pRegular_ttf))
-	if err != nil {
-		log.Fatal(err)
-	}
-	labelfontsource = s
-	labelfontface = &text.GoTextFace{
-		Source: labelfontsource,
-		Size:   fontsize,
+	fontOnce.Do(func() {
+		s, err := text.NewGoTextFaceSource(bytes.NewReader(publicSansBold))
+		if err != nil {
+			log.Fatal(err)
+		}
+		labelfontsource = s
+	})
+	if labelfontface == nil || labelfontface.Size != fontsize {
+		labelfontface = &text.GoTextFace{
+			Source: labelfontsource,
+			Size:   fontsize,
+		}
 	}
 }
 
 func (c *Cell) Draw(screen *ebiten.Image) {
-	cell := ebiten.NewImage(c.Size, c.Size)
-	drawopts := new(ebiten.DrawImageOptions)
-	drawopts.GeoM.Translate(float64(c.X), float64(c.Y))
-	switch c.Type {
-	case C_goal:
-		cell.Fill(color.RGBA{0x00, 0xa0, 0x00, 0xff})
-	default:
-		cell.Fill(color.RGBA{0x55, 0x55, 0x55, 0xff})
+
+	clr := color.RGBA{0x55, 0x55, 0x55, 0xff}
+	if c.Type == C_goal {
+		clr = color.RGBA{0x00, 0xa0, 0x00, 0xff}
 	}
-	screen.DrawImage(cell, drawopts)
+	vector.FillRect(screen, float32(c.X), float32(c.Y), float32(c.Size), float32(c.Size), clr, false)
 
 	if c.Showtext {
 		textstring := fmt.Sprintf("%0.0f", c.Value)

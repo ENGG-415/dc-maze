@@ -16,7 +16,9 @@ type Path struct {
 }
 
 func (p *Path) Draw(screen *ebiten.Image) {
-	whiteImage.Fill(color.White)
+	if len(p.X) == 0 {
+		return
+	}
 
 	var path vector.Path
 	path.MoveTo(p.X[0], p.Y[0])
@@ -24,21 +26,12 @@ func (p *Path) Draw(screen *ebiten.Image) {
 		path.LineTo(p.X[i], p.Y[i])
 	}
 
-	op := &vector.StrokeOptions{}
-	op.LineCap = vector.LineCapRound
-	op.LineJoin = vector.LineJoinRound
-	op.Width = p.Width
-	vs, is := path.AppendVerticesAndIndicesForStroke([]ebiten.Vertex{}, []uint16{}, op)
+	dop := &vector.DrawPathOptions{}
+	dop.ColorScale.ScaleWithColor(p.Color)
 
-	for i := range vs {
-		vs[i].SrcX = 1
-		vs[i].SrcY = 1
-		vs[i].ColorR = float32(p.Color.R) / 255.0
-		vs[i].ColorG = float32(p.Color.G) / 255.0
-		vs[i].ColorB = float32(p.Color.B) / 255.0
-		vs[i].ColorA = float32(p.Color.A) / 255.0
-	}
-	screen.DrawTriangles(vs, is, whiteSubImage, &ebiten.DrawTrianglesOptions{
-		AntiAlias: false,
-	})
+	vector.StrokePath(screen, &path, &vector.StrokeOptions{
+		Width:    p.Width,
+		LineCap:  vector.LineCapRound,
+		LineJoin: vector.LineJoinRound,
+	}, dop)
 }
