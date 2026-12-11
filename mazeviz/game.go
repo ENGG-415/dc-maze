@@ -26,7 +26,6 @@ func (p *Mazeparams) Setparams(m, n, windowsize int) {
 }
 
 type Game struct {
-	//image              *ebiten.Image
 	maze               *Maze
 	mode               Mazemode
 	lastEnforcedWidth  int // track last window size we enforced to avoid redundant SetWindowSize calls
@@ -214,7 +213,6 @@ func Newgame(newmode Mazemode) (*Game, error) {
 
 	g := new(Game)
 	g.mode = newmode
-	//g.image = new(ebiten.Image)
 	return g, nil
 }
 
