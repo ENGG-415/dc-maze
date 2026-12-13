@@ -44,7 +44,7 @@ func (a *Agent) Draw(screen *ebiten.Image) {
 	// original used a fixed alpha of 0.5 and ignored Color.A; preserved here
 	dop := &vector.DrawPathOptions{}
 	dop.ColorScale.ScaleWithColor(color.RGBA{a.Color.R, a.Color.G, a.Color.B, 0xff})
-	dop.ColorScale.ScaleAlpha(0.5)
+	dop.ColorScale.ScaleAlpha(0.75)
 
 	vector.FillPath(screen, &path, &vector.FillOptions{
 		FillRule: vector.FillRuleNonZero,

@@ -53,11 +53,12 @@ func main() {
 	log.Println("Connection established")
 
 	// set remote agent state (will work in simulator only!)
-	err = conn.SetAgentState(0, 0, 0, true)
+	//err = conn.SetAgentState(0, 0, 0, "red", true)
+	_, err = conn.AddAgent(0, 0, "white", true)
 	if err != nil {
-		log.Fatalf("Error setting agent state: %v\n", err)
+		log.Fatalf("Error adding agent: %v\n", err)
 	}
-	log.Println("Set agent state")
+	log.Println("Agent added")
 
 	// wait
 	time.Sleep(waittime)

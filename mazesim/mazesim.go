@@ -12,7 +12,6 @@ package main
 import (
 	"dc-maze/mazeviz"
 	"flag"
-	"image/color"
 	"log"
 
 	"github.com/hajimehoshi/ebiten/v2"
@@ -42,10 +41,10 @@ func main() {
 
 	// for now manually add agent(s) and starting configurations
 	// TODO: read this from a yaml file
-	game.Addagent(0, 0, color.RGBA{0x00, 0x00, 0xff, 0x50}, false)
-	game.Addagent(0, 0, color.RGBA{0x00, 0x00, 0x00, 0x50}, false)
-	game.Addagent(0, 0, color.RGBA{0xff, 0xff, 0xff, 0x50}, false)
-	game.Addagent(0, 0, color.RGBA{0xff, 0x00, 0xff, 0x50}, false)
+	//game.Addagent(0, 0, color.RGBA{0x00, 0x00, 0xff, 0x50}, false)
+	//game.Addagent(0, 0, color.RGBA{0x00, 0x00, 0x00, 0x50}, false)
+	//game.Addagent(0, 0, color.RGBA{0xff, 0xff, 0xff, 0x50}, false)
+	//game.Addagent(0, 0, color.RGBA{0xff, 0x00, 0xff, 0x50}, false)
 
 	// make mazevis start serving RPCs
 	mazeviz.ServeRPCs(game)

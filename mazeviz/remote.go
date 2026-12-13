@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -131,11 +132,30 @@ func (g *Game) RemoteSetCellValues(params mazeconnect.RemoteParams, ret *int) er
 	return nil
 }
 
+func (g *Game) RemoteAddAgent(state mazeconnect.RemoteAgentState, agentid *int) (err error) {
+
+	// set agent state appropriately
+	if state.ThetaDeg != 0 && state.ThetaDeg != 90 && state.ThetaDeg != 180 && state.ThetaDeg != 270 {
+		return errors.New("invalid theta")
+	}
+
+	err = g.Addagent(state.CellIdx, state.ThetaDeg, state.Color, state.Visible)
+	if err != nil {
+		return err
+	}
+
+	*agentid = len(g.maze.agents) - 1
+	state.AgentID = *agentid
+	log.Printf("New agent ID: %v\n", *agentid)
+
+	return err
+}
+
 func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int) error {
 
 	// make sure agent idx is valid
 	if state.AgentID < 0 || state.AgentID > (len(g.maze.agents)-1) {
-		return errors.New("invalid agent index")
+		return fmt.Errorf("invalid agent index (%v)", state.AgentID)
 	}
 
 	// set agent state appropriately
@@ -146,6 +166,13 @@ func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int)
 	g.maze.agents[state.AgentID].CellX = g.maze.cells[state.CellIdx].CX
 	g.maze.agents[state.AgentID].CellY = g.maze.cells[state.CellIdx].CY
 	g.maze.agents[state.AgentID].ThetaDeg = state.ThetaDeg
+
+	// set color! (forgot this the first time around)
+	rgbColor, err := ParseColor(state.Color)
+	if err != nil {
+		log.Printf("Error parsing color: %v\n", err)
+	}
+	g.maze.agents[state.AgentID].Color = rgbColor
 
 	// set flag to draw agent
 	g.maze.agents[state.AgentID].Visible = state.Visible
