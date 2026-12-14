@@ -156,22 +156,18 @@ func (m *Maze) cell2rowcol(cellidx int) (row int, col int, err error) {
 	return
 }
 
-func (m *Maze) Addagent(cellnum int, theta int, color string, visible bool) (err error) {
+func (m *Maze) Addagent(cellnum int, theta int, color color.RGBA, visible bool) (err error) {
 
 	if cellnum < 0 || cellnum >= m.p.M*m.p.N {
 		log.Fatal("agent cell index out of bounds")
 	}
 
 	a := new(Agent)
-	rgbColor, err := ParseColor(color)
-	if err != nil {
-		log.Printf("Error parsing color': %v\n", err)
-	}
+
 	a.ThetaDeg = theta
 	a.Cellnum = cellnum
-	a.Color = rgbColor
+	a.Color = color
 	a.Visible = visible
-	log.Printf("RGB Color: %v\n", rgbColor)
 	a.UpdateGeometry(m.p)
 	m.agents = append(m.agents, *a)
 	return

@@ -3,7 +3,7 @@ module dc-maze
 go 1.24.0
 
 require (
-	github.com/ENGG-415/dc-tools v1.4.0
+	github.com/ENGG-415/dc-tools v1.5.0
 	github.com/hajimehoshi/ebiten/v2 v2.9.5
 )
 

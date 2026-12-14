@@ -168,11 +168,7 @@ func (g *Game) RemoteSetAgentState(state mazeconnect.RemoteAgentState, ret *int)
 	g.maze.agents[state.AgentID].ThetaDeg = state.ThetaDeg
 
 	// set color! (forgot this the first time around)
-	rgbColor, err := ParseColor(state.Color)
-	if err != nil {
-		log.Printf("Error parsing color: %v\n", err)
-	}
-	g.maze.agents[state.AgentID].Color = rgbColor
+	g.maze.agents[state.AgentID].Color = state.Color
 
 	// set flag to draw agent
 	g.maze.agents[state.AgentID].Visible = state.Visible

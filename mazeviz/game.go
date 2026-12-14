@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"errors"
+	"image/color"
 	"log"
 	"math"
 
@@ -179,7 +180,7 @@ func (g *Game) Savemaze(jsonfilename string) error {
 
 // thin wrapper for Addagent method on Maze
 // TODO: this is pretty hackish
-func (g *Game) Addagent(cellnum int, theta int, color string, visible bool) (err error) {
+func (g *Game) Addagent(cellnum int, theta int, color color.RGBA, visible bool) (err error) {
 	err = g.maze.Addagent(cellnum, theta, color, visible)
 	return
 }

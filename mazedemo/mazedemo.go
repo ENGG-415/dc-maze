@@ -10,6 +10,7 @@
 package main
 
 import (
+	"dc-maze/mazecommon"
 	"image/color"
 	"io"
 	"log"
@@ -54,7 +55,7 @@ func main() {
 
 	// set remote agent state (will work in simulator only!)
 	//err = conn.SetAgentState(0, 0, 0, "red", true)
-	_, err = conn.AddAgent(0, 0, "white", true)
+	_, err = conn.AddAgent(0, 0, mazecommon.White, true)
 	if err != nil {
 		log.Fatalf("Error adding agent: %v\n", err)
 	}
