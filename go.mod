@@ -1,4 +1,4 @@
-module dc-maze
+module github.com/ENGG-415/dc-maze
 
 go 1.24.0
 
