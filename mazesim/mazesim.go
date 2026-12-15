@@ -10,9 +10,10 @@
 package main
 
 import (
-	"dc-maze/mazeviz"
 	"flag"
 	"log"
+
+	"github.com/ENGG-415/dc-maze/mazeviz"
 
 	"github.com/hajimehoshi/ebiten/v2"
 )
