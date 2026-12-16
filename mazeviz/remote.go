@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/rpc"
+	"regexp"
 
 	"github.com/ENGG-415/dc-tools/mazeconnect"
 )
@@ -227,15 +228,21 @@ func (g *Game) RemoteObserveAgentWalls(params mazeconnect.RemoteParams, ret *[]i
 }
 
 // serve up our RPCs
-func ServeRPCs(g *Game) error {
+func ServeRPCs(g *Game, port string) error {
+
+	var fourDigits = regexp.MustCompile(`^[0-9]{4}$`)
+	if !fourDigits.MatchString(port) {
+		return fmt.Errorf("Invalid port %q: expected four digits", port)
+	}
+
 	rpc.Register(g)
 	rpc.HandleHTTP()
-	l, err := net.Listen("tcp", ":1234")
+	l, err := net.Listen("tcp", ":"+port)
 	if err != nil {
 		log.Fatal("Error listening - is the server already running?")
 		return err
 	}
 	go http.Serve(l, nil)
-	log.Println("RPCs are being served!")
+	log.Printf("RPCs are being served on port %v\n", port)
 	return nil
 }

@@ -12,6 +12,7 @@ package main
 import (
 	"flag"
 	"log"
+	"regexp"
 
 	"github.com/ENGG-415/dc-maze/mazeviz"
 
@@ -21,11 +22,17 @@ import (
 func main() {
 
 	// command line arguments
-	ipflag := flag.String("i", "", "name of input json file")
+	iflag := flag.String("i", "", "name of input json file")
+	pflag := flag.String("p", "1234", "port to serve RPCs on")
+
 	flag.Parse()
-	if *ipflag == "" {
-		*ipflag = "defaultmaze.json"
+	if *iflag == "" {
+		*iflag = "defaultmaze.json"
 		log.Println("No input maze specified, using default")
+	}
+	var fourDigits = regexp.MustCompile(`^[0-9]{4}$`)
+	if !fourDigits.MatchString(*pflag) {
+		log.Fatalf("Invalid port %q: expected four digits", *pflag)
 	}
 
 	// create a new game
@@ -35,7 +42,7 @@ func main() {
 	}
 
 	// load maze from json or specify default size
-	ww, wh, err := game.Loadmaze(*ipflag)
+	ww, wh, err := game.Loadmaze(*iflag)
 	if err != nil {
 		log.Fatalf("error loading maze: %v\n", err)
 	}
@@ -48,7 +55,7 @@ func main() {
 	//game.Addagent(0, 0, color.RGBA{0xff, 0x00, 0xff, 0x50}, false)
 
 	// make mazevis start serving RPCs
-	mazeviz.ServeRPCs(game)
+	mazeviz.ServeRPCs(game, *pflag)
 
 	// configure window
 	ebiten.SetWindowSize(ww, wh)
