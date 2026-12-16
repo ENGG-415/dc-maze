@@ -2,10 +2,7 @@ module github.com/ENGG-415/dc-maze
 
 go 1.24.0
 
-require (
-	github.com/ENGG-415/dc-tools v1.5.0
-	github.com/hajimehoshi/ebiten/v2 v2.9.5
-)
+require github.com/hajimehoshi/ebiten/v2 v2.9.5
 
 //Uncomment these replace statements if using this code in the provided Coursera Labs environment.
 //Please leave commented if running locally.

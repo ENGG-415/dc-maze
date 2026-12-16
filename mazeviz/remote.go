@@ -11,7 +11,7 @@ import (
 	"net/rpc"
 	"regexp"
 
-	"github.com/ENGG-415/dc-tools/mazeconnect"
+	"github.com/ENGG-415/dc-maze/mazeconnect"
 )
 
 func (g *Game) RemoteAddPath(params mazeconnect.RemoteParams, ret *int) error {

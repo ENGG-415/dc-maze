@@ -8,7 +8,7 @@ import (
 	"log"
 	"math"
 
-	"github.com/ENGG-415/dc-tools/mazeio"
+	"github.com/ENGG-415/dc-maze/mazeio"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
