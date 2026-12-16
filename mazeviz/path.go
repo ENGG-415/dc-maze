@@ -27,7 +27,8 @@ func (p *Path) Draw(screen *ebiten.Image) {
 	}
 
 	dop := &vector.DrawPathOptions{}
-	dop.ColorScale.ScaleWithColor(p.Color)
+	dop.ColorScale.ScaleWithColor(color.RGBA{p.Color.R, p.Color.G, p.Color.B, 0xff})
+	dop.ColorScale.ScaleAlpha(0.75)
 
 	vector.StrokePath(screen, &path, &vector.StrokeOptions{
 		Width:    p.Width,
