@@ -1,4 +1,7 @@
-package mazecommon
+// convenience definitions of common colors
+// this could go in a mazecommon pacakge
+// but not starting a new pacakge just for colors
+package mazeconnect
 
 import (
 	"image/color"
