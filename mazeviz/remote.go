@@ -227,6 +227,10 @@ func (g *Game) RemoteObserveAgentWalls(params mazeconnect.RemoteParams, ret *[]i
 	return nil
 }
 
+func (g *Game) RemoteSaveMaze(filename string, ret *int) error {
+	return g.Savemaze(filename)
+}
+
 // serve up our RPCs
 func ServeRPCs(g *Game, port string) error {
 

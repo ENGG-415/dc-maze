@@ -114,3 +114,10 @@ func (mc *MazeConnection) sim_addpath(cellindices []int, color color.RGBA) (err 
 	return
 
 }
+
+func (mc *MazeConnection) sim_savemaze(filename string) (err error) {
+	var j int
+	err = mc.rpcclient.Call("Game.RemoteSaveMaze", filename, &j)
+	return
+
+}

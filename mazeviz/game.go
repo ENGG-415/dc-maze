@@ -4,6 +4,7 @@ package mazeviz
 
 import (
 	"errors"
+	"fmt"
 	"image/color"
 	"log"
 	"math"
@@ -26,10 +27,29 @@ func (p *Mazeparams) Setparams(m, n, windowsize int) {
 }
 
 type Game struct {
-	maze               *Maze
-	mode               Mazemode
-	lastEnforcedWidth  int // track last window size we enforced to avoid redundant SetWindowSize calls
-	lastEnforcedHeight int
+	maze *Maze
+	mode Mazemode
+}
+
+// aspect returns the maze width/height ratio implied by the cell/padding model
+// used in Setparams (cell size 1, padding 0.1). Independent of pixel rounding.
+func (p *Mazeparams) aspect() float64 {
+	return (1.1*float64(p.N) + 0.1) / (1.1*float64(p.M) + 0.1)
+}
+
+// fitSize returns the largest aspect-correct (w, h) that fits inside (w, h).
+func (p *Mazeparams) fitSize(w, h int) (int, int) {
+	if w <= 0 || h <= 0 {
+		return max(w, 1), max(h, 1)
+	}
+	a := p.aspect()
+	fw, fh := float64(w), float64(h)
+	if fw/fh > a {
+		fw = fh * a
+	} else {
+		fh = fw / a
+	}
+	return int(math.Round(fw)), int(math.Round(fh))
 }
 
 type Mazemode int
@@ -77,7 +97,7 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 	// add data from json maze element
 	for _, e := range readmaze.Elements {
 		switch e.Type {
-		case 0: // wall types
+		case mazeio.WALL: // wall types
 			for i, v := range e.Data {
 				var wt Walltype
 				switch v {
@@ -97,7 +117,7 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 				}
 				mz.walls[i].Type = wt
 			}
-		case 100: // cell types
+		case mazeio.CELL_TYPE: // cell types
 			for i, v := range e.Data {
 				var ct Celltype
 				switch v {
@@ -110,10 +130,22 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 				}
 				mz.cells[i].Type = ct
 			}
-		case 101: // cell values
+		case mazeio.CELL_VALUE: // cell values
 			for i, v := range e.Data {
 				mz.cells[i].Value = v
 			}
+
+		case mazeio.PATH:
+			var r, gr, b int
+			fmt.Sscanf(e.Description, "#%02x%02x%02x", &r, &gr, &b)
+			idx := make([]int, len(e.Data))
+			for i, v := range e.Data {
+				if int(v) < 0 || int(v) >= len(mz.cells) {
+					return ww, wh, errors.New("path cell index out of range")
+				}
+				idx[i] = int(v)
+			}
+			mz.addPath(idx, color.RGBA{uint8(r), uint8(gr), uint8(b), 0xff})
 		}
 	}
 	g.maze = mz
@@ -123,15 +155,15 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 func (g *Game) Savemaze(jsonfilename string) error {
 	// generate a maze configuration
 	writemaze := new(mazeio.Mazedata)
-	writemaze.Title = "test output"
-	writemaze.Author = "kokko"
+	writemaze.Title = "MazeIO Output"
+	writemaze.Author = "default"
 	writemaze.Description = ""
 	writemaze.M = int32(g.maze.p.M)
 	writemaze.N = int32(g.maze.p.N)
 	newelement := new(mazeio.Mazeelement)
 
 	// wall types
-	newelement.Type = 0
+	newelement.Type = mazeio.WALL
 	newelement.Description = ""
 	newelement.Data = []float32{}
 	for _, w := range g.maze.walls {
@@ -151,7 +183,7 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	writemaze.Elements = append(writemaze.Elements, *newelement)
 
 	// cell types
-	newelement.Type = 100
+	newelement.Type = mazeio.CELL_TYPE
 	newelement.Description = ""
 	newelement.Data = []float32{}
 	for _, c := range g.maze.cells {
@@ -168,7 +200,18 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	}
 	writemaze.Elements = append(writemaze.Elements, *newelement)
 
-	// TODO: WRITE OUT CELL VALUES
+	// paths
+	for _, p := range g.maze.paths {
+		e := mazeio.Mazeelement{
+			Type:        mazeio.PATH,
+			Description: fmt.Sprintf("#%02x%02x%02x", p.Color.R, p.Color.G, p.Color.B),
+			Data:        make([]float32, len(p.Cellnums)),
+		}
+		for i, c := range p.Cellnums {
+			e.Data[i] = float32(c)
+		}
+		writemaze.Elements = append(writemaze.Elements, e)
+	}
 
 	// write the maze configuration to json
 	err := mazeio.Writejsonmaze(jsonfilename, *writemaze)
@@ -262,20 +305,6 @@ func (g *Game) Update() error {
 		return err
 	}
 
-	// enforce square window by checking current size and setting if needed
-	ww, wh := ebiten.WindowSize()
-	if ww != wh {
-		// Use the calculated maze size (WW/WH are already optimized for the maze)
-		sqsize := min(g.maze.p.WW, g.maze.p.WH)
-		// Ensure even size to avoid odd pixel rows
-		sqsize = sqsize - (sqsize % 2)
-		if g.lastEnforcedWidth != sqsize || g.lastEnforcedHeight != sqsize {
-			ebiten.SetWindowSize(sqsize, sqsize)
-			g.lastEnforcedWidth = sqsize
-			g.lastEnforcedHeight = sqsize
-		}
-	}
-
 	return nil
 }
 
@@ -283,11 +312,15 @@ func (g *Game) Draw(screen *ebiten.Image) {
 	g.maze.Draw(screen)
 }
 
-// TODO: resizing is still a bit wonky
 func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeight int) {
 
-	// get square size - take the minimum of width and height to maintain square aspect ratio
-	windowsize := min(outsideWidth, outsideHeight)
+	// fit the maze (aspect-correct) inside the window
+	fw, fh := g.maze.p.fitSize(outsideWidth, outsideHeight)
+	// Setparams sizes cells from the dimension of the larger maze axis
+	windowsize := fh
+	if g.maze.p.N >= g.maze.p.M {
+		windowsize = fw
+	}
 
 	// handle layout changes
 	if g.maze.p.OutsideWidth != outsideWidth || g.maze.p.OutsideHeight != outsideHeight {
@@ -298,5 +331,5 @@ func (g *Game) Layout(outsideWidth, outsideHeight int) (screenWidth, screenHeigh
 		log.Println("Layout changed: ", outsideWidth, " x ", outsideHeight)
 	}
 
-	return windowsize, windowsize
+	return fw, fh
 }

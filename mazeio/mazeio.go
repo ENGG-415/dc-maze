@@ -64,6 +64,9 @@ func Readjsonmaze(filename string) (Mazedata, error) {
 }
 
 // check that we have the correct number of elements in all data slices
+// types 0-999 are related to walls; must have one data element per wall in maze
+// types 100-199 are related to cells; must have one data element per cell in maze
+// types 200+ may have other lengths (e.g. path that traverses some arbitrary number of cells)
 func verifymazestructs(maze Mazedata) error {
 
 	for _, e := range maze.Elements {
@@ -71,11 +74,11 @@ func verifymazestructs(maze Mazedata) error {
 		var expectedlen int32
 		if e.Type < 100 {
 			expectedlen = (2*maze.M+1)*maze.N + maze.M
-		} else {
+		} else if e.Type < 200 {
 			expectedlen = maze.M * maze.N
 		}
 
-		if len(e.Data) != int(expectedlen) {
+		if e.Type < 200 && len(e.Data) != int(expectedlen) {
 			log.Printf("[type %d] incorrect data length: %d\n", e.Type, len(e.Data))
 			return errors.New("data length inconsistent with maze size and type")
 		}
@@ -100,3 +103,12 @@ type Mazeelement struct {
 	Description string    `json:"description"`
 	Data        []float32 `json:"data"`
 }
+
+type Mazeelementtype int32
+
+const (
+	WALL       = 0
+	CELL_TYPE  = 100
+	CELL_VALUE = 101
+	PATH       = 200
+)

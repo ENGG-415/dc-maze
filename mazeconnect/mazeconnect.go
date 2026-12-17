@@ -178,3 +178,14 @@ func (mc *MazeConnection) RetrieveDebugData() (debugstr string, err error) {
 	}
 	return
 }
+
+func (mc *MazeConnection) SaveMaze(filename string) (err error) {
+	err = nil
+	switch mc.mode {
+	case M_simulator:
+		err = mc.sim_savemaze(filename)
+	default:
+		err = errors.New("cannot save maze in this mode")
+	}
+	return
+}
