@@ -24,6 +24,7 @@ func main() {
 	// command line arguments
 	iflag := flag.String("i", "", "name of input json file")
 	pflag := flag.String("p", "1234", "port to serve RPCs on")
+	kflag := flag.Bool("k", false, "keep stored state of maze (don't demote walls to latent)")
 
 	flag.Parse()
 	if *iflag == "" {
@@ -42,7 +43,7 @@ func main() {
 	}
 
 	// load maze from json or specify default size
-	ww, wh, err := game.Loadmaze(*iflag)
+	ww, wh, err := game.Loadmaze(*iflag, *kflag)
 	if err != nil {
 		log.Fatalf("error loading maze: %v\n", err)
 	}

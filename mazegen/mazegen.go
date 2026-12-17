@@ -59,7 +59,7 @@ func main() {
 
 	// load maze from json or specify default size
 	if *ipflag != "" {
-		_, _, err = game.Loadmaze(*ipflag)
+		_, _, err = game.Loadmaze(*ipflag, true)
 	} else {
 		_, _, err = game.Newmaze(*mpflag, *npflag)
 	}

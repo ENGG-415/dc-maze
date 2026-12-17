@@ -66,7 +66,7 @@ func GetDefaultWindowSize() int {
 	return (mh * 3) / 4 // 75% of monitor height
 }
 
-func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
+func (g *Game) Loadmaze(jsonfilename string, keepstate bool) (ww int, wh int, err error) {
 
 	// default values
 	ww = 0
@@ -112,7 +112,7 @@ func (g *Game) Loadmaze(jsonfilename string) (ww int, wh int, err error) {
 				}
 				// ALL true walls should be latent for simulator mode
 				// when we initialize maze
-				if mz.mode == M_mazesim && wt != W_none {
+				if !keepstate && mz.mode == M_mazesim && wt != W_none {
 					wt = W_latent
 				}
 				mz.walls[i].Type = wt
