@@ -129,7 +129,7 @@ func (g *Game) RemoteSetCellValues(params mazeconnect.RemoteParams, ret *int) er
 	for i, cv := range params.Data {
 		g.maze.cells[i].Value = cv
 	}
-
+	g.maze.p.HasValues = true
 	return nil
 }
 

@@ -134,6 +134,7 @@ func (g *Game) Loadmaze(jsonfilename string, keepstate bool) (ww int, wh int, er
 			for i, v := range e.Data {
 				mz.cells[i].Value = v
 			}
+			mz.p.HasValues = true
 
 		case mazeio.PATH:
 			var r, gr, b int
@@ -162,7 +163,7 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	writemaze.N = int32(g.maze.p.N)
 	newelement := new(mazeio.Mazeelement)
 
-	// wall types
+	// write wall types
 	newelement.Type = mazeio.WALL
 	newelement.Description = ""
 	newelement.Data = []float32{}
@@ -182,7 +183,7 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	}
 	writemaze.Elements = append(writemaze.Elements, *newelement)
 
-	// cell types
+	// write cell types
 	newelement.Type = mazeio.CELL_TYPE
 	newelement.Description = ""
 	newelement.Data = []float32{}
@@ -200,7 +201,21 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	}
 	writemaze.Elements = append(writemaze.Elements, *newelement)
 
-	// paths
+	// write cell values
+	// but only if the values have been manually adjusted
+	// vs. left at default (0)
+	if g.maze.p.HasValues {
+		log.Printf("Trying to print cell vals\n")
+		newelement.Type = mazeio.CELL_VALUE
+		newelement.Description = ""
+		newelement.Data = []float32{}
+		for _, v := range g.maze.cells {
+			newelement.Data = append(newelement.Data, v.Value)
+		}
+		writemaze.Elements = append(writemaze.Elements, *newelement)
+	}
+
+	// write paths
 	for _, p := range g.maze.paths {
 		e := mazeio.Mazeelement{
 			Type:        mazeio.PATH,

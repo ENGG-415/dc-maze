@@ -21,6 +21,7 @@ type Mazeparams struct {
 	WH            int
 	OutsideHeight int
 	OutsideWidth  int
+	HasValues     bool
 }
 
 type Interval struct {
