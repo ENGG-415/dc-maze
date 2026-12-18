@@ -205,7 +205,6 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	// but only if the values have been manually adjusted
 	// vs. left at default (0)
 	if g.maze.p.HasValues {
-		log.Printf("Trying to print cell vals\n")
 		newelement.Type = mazeio.CELL_VALUE
 		newelement.Description = ""
 		newelement.Data = []float32{}
@@ -233,6 +232,7 @@ func (g *Game) Savemaze(jsonfilename string) error {
 	if err != nil {
 		return err
 	}
+	log.Printf("Wrote maze state to %v\n", jsonfilename)
 	return nil
 }
 

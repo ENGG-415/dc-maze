@@ -231,9 +231,9 @@ func NewMaze(mode Mazemode, p Mazeparams) (*Maze, error) {
 		c.UpdateGeometry(p)
 		c.Color = color.RGBA{0x50, 0x50, 0x50, 0xff}
 		c.Type = C_none
-		if m.mode == M_mazesim {
-			c.Showtext = true
-		}
+		//if m.mode == M_mazesim {  // TODO: figure out if we really need this
+		//	c.Showtext = true
+		//}
 		m.cells = append(m.cells, *c)
 	}
 
