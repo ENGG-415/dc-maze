@@ -1,7 +1,7 @@
 {
-    "title": "test maze",
-    "author": "kokko",
-    "description": null,
+    "title": "Default Maze",
+    "author": "Kokko",
+    "description": "5x5 Default Maze",
     "m": 5,
     "n": 5,
     "elements":[
