@@ -7,7 +7,7 @@ A set of maze tools that will allow you to test your Go programs in a simulator 
 * `mazegen`: GUI tool for developing a maze configuration. Saves maze as json file.
 * `mazeio`: Tools to load and save maze configuration from/to json files.
 * `mazesim`: GUI tool for simulating maze. Loads maze configuration from json and allows control of virtual agents via `mazeconnect`.
-* `mazeviz`: Back-end [Ebitengine](https://ebitengine.org/) implementation of graphics for maze generation and display.
+* `mazeviz`: Backend [Ebitengine](https://ebitengine.org/) implementation of graphics for maze generation and display.
 
 ## Saving a screenshot from your maze simulation / display:
 We have already built this into the Coursera Linux environment for you (pressing `q` with the maze open takes a screenshot, which you can then visualize with `eog FILENAME`). 
@@ -15,4 +15,5 @@ We have already built this into the Coursera Linux environment for you (pressing
 To enable this functionality on your local machine you will need to set an environment variable in your OS:
 * General: Set environmental variable EBITENGINE_SCREENSHOT_KEY=q ([reference](https://ebitengine.org/en/documents/faq.html#How_can_I_take_a_screenshot?))
 * Linux: `export EBITENGINE_SCREENSHOT_KEY=q`
-* Windows (PowerShell): `$env:EBITENGINE_SCREENSHOT_KEY="q"`
+* Windows (PowerShell, current session): `$env:EBITENGINE_SCREENSHOT_KEY="q"`
+* Windows (persistent, subsequent sessions): `setx EBITENGINE_SCREENSHOT_KEY "q"`
