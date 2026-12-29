@@ -10,10 +10,10 @@ A set of maze tools that will allow you to test your Go programs in a simulator 
 * `mazeviz`: Backend [Ebitengine](https://ebitengine.org/) implementation of graphics for maze generation and display.
 
 ## Installation / Usage
-* Installing the maze simulator: `go install github.com/ENGG-415/dc-maze/mazesim@latest`
-* Installing the maze generator: `go install github.com/ENGG-415/dc-maze/mazegen@latest`
-* Including `mazeconnect` in a Go program: `import "github.com/ENGG-415/dc-maze/mazeconnect"`
-* Including `mazeio` in a Go program: `import "github.com/ENGG-415/dc-maze/mazeio"`
+* Installing the maze simulator: ```go install github.com/ENGG-415/dc-maze/mazesim@latest```
+* Installing the maze generator: ```go install github.com/ENGG-415/dc-maze/mazegen@latest```
+* Including `mazeconnect` in a Go program: ```import "github.com/ENGG-415/dc-maze/mazeconnect"```
+* Including `mazeio` in a Go program: ```import "github.com/ENGG-415/dc-maze/mazeio"```
 
 ## Saving a screenshot from your maze simulation / display:
 We have already built this into the Coursera Linux environment for you (pressing `q` with the maze open takes a screenshot, which you can then visualize with `eog FILENAME`). 
