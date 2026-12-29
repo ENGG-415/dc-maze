@@ -8,7 +8,16 @@ import (
 
 // connect to maze simulator
 func (mc *MazeConnection) sim_init() (err error) {
-	client, err := rpc.DialHTTP("tcp", "127.0.0.1:1234") // TODO let us choose the port!
+
+	// set default port if needed
+	// TODO: re-validate or assert port format?
+	// this is already checked in SetSimulatorPort()
+	if mc.port == "" {
+		mc.port = "1234"
+	}
+
+	// initiate connection
+	client, err := rpc.DialHTTP("tcp", "127.0.0.1"+mc.port) // TODO let us choose the port!
 	if err != nil {
 		return
 	}

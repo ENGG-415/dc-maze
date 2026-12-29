@@ -5,9 +5,11 @@ package mazeconnect
 
 import (
 	"errors"
+	"fmt"
 	"image/color"
 	"net"
 	"net/rpc"
+	"regexp"
 )
 
 type ConnectMode int
@@ -39,12 +41,33 @@ const (
 
 type MazeConnection struct {
 	mode       ConnectMode
+	port       string
 	rpcclient  *rpc.Client
 	socketconn net.Conn // TODO add checks to mke sure we've connected
 }
 
+// set port to connect to simulator on
+// this must be called BEFORE Init() which will try to invoke a connection
+// on the port set or port 1234 by default
+func (mc *MazeConnection) SetSimulatorPort(port string) (err error) {
+
+	// ensure simulator mode
+	if mc.mode != M_simulator {
+		return fmt.Errorf("Cannot set port in non-simulator mode")
+	}
+
+	// ensure correct port format
+	var fourDigits = regexp.MustCompile(`^[0-9]{4}$`)
+	if !fourDigits.MatchString(port) {
+		return fmt.Errorf("Invalid port %q: expected four digits", port)
+	}
+
+	// set port variable
+	mc.port = port
+	return
+}
+
 func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
-	err = nil
 
 	// validate mode
 	if mode != M_simulator && mode != M_hardware {
@@ -65,8 +88,6 @@ func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 }
 
 func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color color.RGBA, visible bool) (agentid int, err error) {
-	err = nil
-
 	switch mc.mode {
 	case M_simulator:
 		agentid, err = mc.sim_addagent(cellid, thetadeg, color, visible)
@@ -77,7 +98,6 @@ func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color color.RGBA, v
 }
 
 func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, color color.RGBA, visible bool) (err error) {
-	err = nil
 	switch mc.mode {
 	case M_simulator:
 		err = mc.sim_setagentstate(agentid, cellid, thetadeg, color, visible)
