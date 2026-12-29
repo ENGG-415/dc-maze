@@ -3,11 +3,11 @@
 This repository contains a set of maze tools that will allow you to test your Go programs in a simulator, in the hardware maze, and enable you to build your own maze configurations. 
 
 ## Module contents
-* `mazeconnect`: Standardized interface functions allowing connections to both simulator and hardware maze.
-* `mazegen`: GUI tool for developing a maze configuration. Saves maze as json file.
-* `mazeio`: Tools to load and save maze configuration from/to json files.
-* `mazesim`: GUI tool for simulating maze. Loads maze configuration from json and allows control of virtual agents via `mazeconnect`.
-* `mazeviz`: Backend [Ebitengine](https://ebitengine.org/) implementation of graphics for maze generation and display.
+* `mazeconnect`: Standardized interface functions allowing connections to both simulator and hardware maze
+* `mazegen`: GUI tool for developing a maze configuration. Saves maze as json file
+* `mazeio`: Tools to load and save maze configuration from/to json files
+* `mazesim`: GUI tool for simulating maze. Loads maze configuration from json and allows control of virtual agents via `mazeconnect`
+* `mazeviz`: Backend [Ebitengine](https://ebitengine.org/) implementation of graphics for maze generation and display
 
 ## Installation / Usage
 * Installing the maze simulator:
