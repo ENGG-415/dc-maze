@@ -31,7 +31,7 @@ This repository contains a set of maze tools that will allow you to test your Go
 We have already built this into the Coursera Linux environment for you (pressing `q` with the maze open takes a screenshot, which you can then visualize with `eog FILENAME`). 
 
 To enable this functionality on your local machine you will need to set an environment variable in your OS:
-* General: Set environmental variable EBITENGINE_SCREENSHOT_KEY=q ([reference](https://ebitengine.org/en/documents/faq.html#How_can_I_take_a_screenshot?))
+* General: Set environmental variable `EBITENGINE_SCREENSHOT_KEY=q` ([reference](https://ebitengine.org/en/documents/faq.html#How_can_I_take_a_screenshot?))
 * Mac:
   ```zsh
   echo ‘export EBITENGINE_SCREENSHOT_KEY=q’ >> ~/.zshrc
