@@ -1,6 +1,6 @@
 # ENGG 415 Maze Tools
 ## Overview
-A set of maze tools that will allow you to test your Go programs in a simulator and enable you to build your own maze configurations. 
+This repository contains a set of maze tools that will allow you to test your Go programs in a simulator, in the hardware maze, and enable you to build your own maze configurations. 
 
 ## Module contents
 * `mazeconnect`: Standardized interface functions allowing connections to both simulator and hardware maze.
