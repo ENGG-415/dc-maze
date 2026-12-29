@@ -17,7 +17,7 @@ func (mc *MazeConnection) sim_init() (err error) {
 	}
 
 	// initiate connection
-	client, err := rpc.DialHTTP("tcp", "127.0.0.1"+mc.port) // TODO let us choose the port!
+	client, err := rpc.DialHTTP("tcp", "127.0.0.1:"+mc.port) // TODO let us choose the port!
 	if err != nil {
 		return
 	}
