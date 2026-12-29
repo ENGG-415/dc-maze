@@ -32,6 +32,15 @@ We have already built this into the Coursera Linux environment for you (pressing
 
 To enable this functionality on your local machine you will need to set an environment variable in your OS:
 * General: Set environmental variable EBITENGINE_SCREENSHOT_KEY=q ([reference](https://ebitengine.org/en/documents/faq.html#How_can_I_take_a_screenshot?))
-* Linux: `export EBITENGINE_SCREENSHOT_KEY=q`
-* Windows (PowerShell, current session): `$env:EBITENGINE_SCREENSHOT_KEY="q"`
-* Windows (persistent, subsequent sessions): `setx EBITENGINE_SCREENSHOT_KEY "q"`
+* Linux:
+  ```bash
+  export EBITENGINE_SCREENSHOT_KEY=q
+  ```
+* Windows (PowerShell, current session):
+  ```powershell
+  $env:EBITENGINE_SCREENSHOT_KEY="q"
+  ```
+* Windows (persistent, subsequent sessions):
+  ```powershell
+  setx EBITENGINE_SCREENSHOT_KEY "q"
+  ```
