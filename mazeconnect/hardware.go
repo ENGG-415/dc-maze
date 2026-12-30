@@ -126,44 +126,61 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 
 func (mc *MazeConnection) hw_turnleft() (err error) {
 
-	_, err = mc.socketconn.Write([]byte("tl"))
-	if err != nil {
-		return
-	}
-
+	var readstr string
 	c := make(chan string)
 	go func() {
 		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
-	select {
-	case <-c:
-	case <-time.After(10 * time.Second):
-		err = errors.New("hw_turnleft() timeout")
-		return
+
+	for range 3 {
+		_, err = mc.socketconn.Write([]byte("tl"))
+		if err != nil {
+			return
+		}
+
+		select {
+		case readstr = <-c:
+			if readstr != "acknowledged\n" {
+				err = fmt.Errorf("Incorrect reply received: %v", readstr)
+			}
+			return
+		case <-time.After(10 * time.Second):
+			err = errors.New("hw_turnleft() timeout")
+		}
+		log.Println("Retrying...")
 	}
+
 	return
 }
 
 func (mc *MazeConnection) hw_turnright() (err error) {
 
-	_, err = mc.socketconn.Write([]byte("tr"))
-	if err != nil {
-		return
-	}
-
+	var readstr string
 	c := make(chan string)
 	go func() {
 		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
 		err = thiserr
 		c <- mystr
 	}()
-	select {
-	case <-c:
-	case <-time.After(10 * time.Second):
-		err = errors.New("hw_turnright() timeout")
-		return
+
+	for range 3 {
+		_, err = mc.socketconn.Write([]byte("tr"))
+		if err != nil {
+			return
+		}
+
+		select {
+		case readstr = <-c:
+			if readstr != "acknowledged\n" {
+				err = fmt.Errorf("Incorrect reply received: %v", readstr)
+			}
+			return
+		case <-time.After(10 * time.Second):
+			err = errors.New("hw_turnright() timeout")
+		}
+		log.Println("Retrying...")
 	}
 
 	return
