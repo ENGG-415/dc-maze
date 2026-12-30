@@ -99,7 +99,8 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 		select {
 		case data = <-c:
 			if len(data) != 5 {
-				err = fmt.Errorf("agent returned string of wrong length (%v)", len(data))
+
+				err = fmt.Errorf("agent returned string of wrong length (%v: '%v')", len(data), data)
 				return
 			}
 			for i := 0; i < 4; i++ {
