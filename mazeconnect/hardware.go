@@ -3,6 +3,7 @@ package mazeconnect
 import (
 	"bufio"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"os"
@@ -87,6 +88,7 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 		c <- mystr
 	}()
 
+	// three attempts to read walls
 	for range 3 {
 
 		_, err = mc.socketconn.Write([]byte("sw"))
@@ -96,29 +98,25 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 
 		select {
 		case data = <-c:
-			err = nil
+			if len(data) != 5 {
+				err = fmt.Errorf("agent returned string of wrong length (%v)", len(data))
+				return
+			}
+			for i := 0; i < 4; i++ {
+				if data[i] == '1' {
+					wallstate[i] = 1
+				} else {
+					wallstate[i] = 0
+				}
+			}
 			return
 		case <-time.After(6 * time.Second):
 			err = errors.New("hw_observewalls() timeout")
 		}
-
 		log.Println("Retrying...")
-
 	}
 
-	//if len(data) != 5 {
-	//	err = errors.New("arduino returned string of wrong length")
-	//	return
-	//}
-	for i := 0; i < 4; i++ {
-		if data[i] == '1' {
-			wallstate[i] = 1
-		} else {
-			wallstate[i] = 0
-		}
-	}
-	//log.Printf("Return string length: %v\n", len(data))
-
+	err = errors.New("timeout sensing walls")
 	return
 }
 
