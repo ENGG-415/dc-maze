@@ -50,6 +50,7 @@ func (mc *MazeConnection) hw_init() (err error) {
 // step forward
 func (mc *MazeConnection) hw_stepforward() (err error) {
 
+	var readstr string
 	c := make(chan string)
 	go func() {
 		mystr, thiserr := bufio.NewReader(mc.socketconn).ReadString('\n')
@@ -65,8 +66,10 @@ func (mc *MazeConnection) hw_stepforward() (err error) {
 		}
 
 		select {
-		case <-c:
-			err = nil
+		case readstr = <-c:
+			if readstr != "acknowledged\n" {
+				err = fmt.Errorf("Incorrect reply received: %v", readstr)
+			}
 			return
 		case <-time.After(6 * time.Second):
 			err = errors.New("hw_stepforward() timeout")
