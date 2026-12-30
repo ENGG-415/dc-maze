@@ -10,6 +10,12 @@ import (
 	"time"
 )
 
+const (
+	timeoutSec = 8.0
+	numRetries = 2 // not really necessary with TCP
+	ackString  = "acknowledged\n"
+)
+
 var serverAddr = "192.168.88.225:2390" // TODO: make this dynamic
 var serverAddrOverride = false
 
@@ -58,7 +64,7 @@ func (mc *MazeConnection) hw_stepforward() (err error) {
 		c <- mystr
 	}()
 
-	for range 3 {
+	for range numRetries {
 
 		_, err = mc.socketconn.Write([]byte("df"))
 		if err != nil {
@@ -67,14 +73,14 @@ func (mc *MazeConnection) hw_stepforward() (err error) {
 
 		select {
 		case readstr = <-c:
-			if readstr != "acknowledged\n" {
+			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
-			return
-		case <-time.After(6 * time.Second):
+			return nil
+		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_stepforward() timeout")
 		}
-		log.Println("Retrying...")
+		log.Println("Timeout.")
 	}
 
 	return
@@ -91,8 +97,7 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 		c <- mystr
 	}()
 
-	// three attempts to read walls
-	for range 3 {
+	for range numRetries {
 
 		_, err = mc.socketconn.Write([]byte("sw"))
 		if err != nil {
@@ -103,7 +108,7 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 		case data = <-c:
 			if len(data) != 5 {
 
-				err = fmt.Errorf("agent returned string of wrong length (%v: '%v')", len(data), data)
+				err = fmt.Errorf("agent returned string of wrong length (%v): '%v'", len(data), data)
 				return
 			}
 			for i := 0; i < 4; i++ {
@@ -113,11 +118,12 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 					wallstate[i] = 0
 				}
 			}
+			err = nil
 			return
 		case <-time.After(6 * time.Second):
 			err = errors.New("hw_observewalls() timeout")
 		}
-		log.Println("Retrying...")
+		log.Println("Timeout.")
 	}
 
 	err = errors.New("timeout sensing walls")
@@ -142,14 +148,14 @@ func (mc *MazeConnection) hw_turnleft() (err error) {
 
 		select {
 		case readstr = <-c:
-			if readstr != "acknowledged\n" {
+			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
-			return
-		case <-time.After(10 * time.Second):
+			return nil
+		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_turnleft() timeout")
 		}
-		log.Println("Retrying...")
+		log.Println("Timeout.")
 	}
 
 	return
@@ -165,7 +171,7 @@ func (mc *MazeConnection) hw_turnright() (err error) {
 		c <- mystr
 	}()
 
-	for range 3 {
+	for range numRetries {
 		_, err = mc.socketconn.Write([]byte("tr"))
 		if err != nil {
 			return
@@ -173,14 +179,14 @@ func (mc *MazeConnection) hw_turnright() (err error) {
 
 		select {
 		case readstr = <-c:
-			if readstr != "acknowledged\n" {
+			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
-			return
-		case <-time.After(10 * time.Second):
+			return nil
+		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_turnright() timeout")
 		}
-		log.Println("Retrying...")
+		log.Println("Timeout.")
 	}
 
 	return
@@ -202,7 +208,7 @@ func (mc *MazeConnection) hw_retrievedebugdata() (debugstr string, err error) {
 	}()
 	select {
 	case debugstr = <-c:
-	case <-time.After(10 * time.Second):
+	case <-time.After(timeoutSec * time.Second):
 		err = errors.New("hw_retrivedebugdata() timeout")
 		return
 	}
