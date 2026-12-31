@@ -76,6 +76,9 @@ func (mc *MazeConnection) hw_stepforward() (err error) {
 			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
+
+			// success... delay if requested
+			time.Sleep(mc.hwdelay)
 			return nil
 		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_stepforward() timeout")
@@ -119,6 +122,9 @@ func (mc *MazeConnection) hw_observewalls() (wallstate []int, err error) {
 				}
 			}
 			err = nil
+
+			// success... delay if requested
+			time.Sleep(mc.hwdelay)
 			return
 		case <-time.After(6 * time.Second):
 			err = errors.New("hw_observewalls() timeout")
@@ -151,6 +157,9 @@ func (mc *MazeConnection) hw_turnleft() (err error) {
 			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
+
+			// success... delay if requested
+			time.Sleep(mc.hwdelay)
 			return nil
 		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_turnleft() timeout")
@@ -182,6 +191,9 @@ func (mc *MazeConnection) hw_turnright() (err error) {
 			if readstr != ackString {
 				err = fmt.Errorf("Incorrect reply received: %v", readstr)
 			}
+
+			// success... delay if requested
+			time.Sleep(mc.hwdelay)
 			return nil
 		case <-time.After(timeoutSec * time.Second):
 			err = errors.New("hw_turnright() timeout")
@@ -213,5 +225,6 @@ func (mc *MazeConnection) hw_retrievedebugdata() (debugstr string, err error) {
 		return
 	}
 
+	// no delay for returning debug data
 	return
 }

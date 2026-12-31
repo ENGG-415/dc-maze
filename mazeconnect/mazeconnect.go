@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/rpc"
 	"regexp"
+	"time"
 )
 
 type ConnectMode int
@@ -43,7 +44,22 @@ type MazeConnection struct {
 	mode       ConnectMode
 	port       string
 	rpcclient  *rpc.Client
-	socketconn net.Conn // TODO add checks to mke sure we've connected
+	socketconn net.Conn      // TODO add checks to mke sure we've connected
+	hwdelay    time.Duration // default = 0
+}
+
+// set hardware delay to allow TAs to move robots, etc. between calls
+// essentially blocks each hardware function for the amount of time
+// but does not affect the hardware timeout
+func (mc *MazeConnection) SetHWDelay(delay_ms int64) (err error) {
+
+	// ensure hardware mode
+	if mc.mode != M_hardware {
+		return fmt.Errorf("cannot set delay in simulator mode")
+	}
+
+	mc.hwdelay = time.Duration(delay_ms) * time.Millisecond
+	return nil
 }
 
 // set port to connect to simulator on
