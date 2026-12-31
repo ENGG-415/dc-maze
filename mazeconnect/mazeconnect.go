@@ -48,9 +48,10 @@ type MazeConnection struct {
 	hwdelay    time.Duration // default = 0
 }
 
-// set hardware delay to allow TAs to move robots, etc. between calls
-// essentially blocks each hardware function for the amount of time
-// but does not affect the hardware timeout
+// set hardware delay in milliseconds to allow TAs to move robots, etc.
+// between function calls
+// note: this essentially blocks each hardware function for specified duration
+// but does not affect the default PC <-> MCU timeout
 func (mc *MazeConnection) SetHWDelay(delay_ms int64) (err error) {
 
 	// ensure hardware mode
@@ -83,6 +84,7 @@ func (mc *MazeConnection) SetSimulatorPort(port string) (err error) {
 	return
 }
 
+// initialize connection to maze simulator or hardware agent
 func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 
 	// validate mode
@@ -103,6 +105,8 @@ func (mc *MazeConnection) Init(mode ConnectMode) (err error) {
 	return
 }
 
+// add an agent
+// this only applies to the simulator
 func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color color.RGBA, visible bool) (agentid int, err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -113,6 +117,8 @@ func (mc *MazeConnection) AddAgent(cellid int, thetadeg int, color color.RGBA, v
 	return
 }
 
+// set agent state (location, orientation, color, visibility)
+// this only applies to the simulator
 func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, color color.RGBA, visible bool) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -123,6 +129,8 @@ func (mc *MazeConnection) SetAgentState(agentid int, cellid int, thetadeg int, c
 	return
 }
 
+// toggle visibility of an agent
+// this only applies to the simulator
 func (mc *MazeConnection) ToggleAgentVisibility(agentid int) (err error) {
 	err = nil
 	switch mc.mode {
@@ -134,6 +142,10 @@ func (mc *MazeConnection) ToggleAgentVisibility(agentid int) (err error) {
 	return
 }
 
+// observe walls surrounding agent
+// this applies to maze simulator and hardware agent
+// agentid is ignored in the hardware maze
+// return booleans (1=wall, 0=no wall): [Front Right Back Left] all relative to agent
 func (mc *MazeConnection) ObserveWalls(agentid int) (wallstate []int, err error) {
 	err = nil
 	wallstate = make([]int, 0)
@@ -148,6 +160,8 @@ func (mc *MazeConnection) ObserveWalls(agentid int) (wallstate []int, err error)
 	return
 }
 
+// set numerical values displayed in cells
+// this only applies to the simulator
 func (mc *MazeConnection) SetCellValues(cv []float32) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -158,6 +172,9 @@ func (mc *MazeConnection) SetCellValues(cv []float32) (err error) {
 	return
 }
 
+// step an agent one cell forward
+// this applies to maze simulator and hardware agent
+// agentid is ignored in the hardware maze
 func (mc *MazeConnection) StepForward(agentid int) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -170,6 +187,9 @@ func (mc *MazeConnection) StepForward(agentid int) (err error) {
 	return
 }
 
+// turn an agent left
+// this applies to maze simulator and hardware agent
+// agentid is ignored in the hardware maze
 func (mc *MazeConnection) TurnLeft(agentid int) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -182,6 +202,9 @@ func (mc *MazeConnection) TurnLeft(agentid int) (err error) {
 	return
 }
 
+// turn an agent right
+// this applies to maze simulator and hardware agent
+// agentid is ignored in the hardware maze
 func (mc *MazeConnection) TurnRight(agentid int) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -194,6 +217,8 @@ func (mc *MazeConnection) TurnRight(agentid int) (err error) {
 	return
 }
 
+// add a path line to the maze display
+// this only applies the simulator
 func (mc *MazeConnection) AddPath(cellindices []int, color color.RGBA) (err error) {
 	switch mc.mode {
 	case M_simulator:
@@ -204,6 +229,8 @@ func (mc *MazeConnection) AddPath(cellindices []int, color color.RGBA) (err erro
 	return
 }
 
+// retrieve debug data from the hardware agent
+// this only applies in hardware mode
 func (mc *MazeConnection) RetrieveDebugData() (debugstr string, err error) {
 	err = nil
 	switch mc.mode {
@@ -215,6 +242,8 @@ func (mc *MazeConnection) RetrieveDebugData() (debugstr string, err error) {
 	return
 }
 
+// save maze state to JSON file
+// this only applies to the simulator
 func (mc *MazeConnection) SaveMaze(filename string) (err error) {
 	err = nil
 	switch mc.mode {
